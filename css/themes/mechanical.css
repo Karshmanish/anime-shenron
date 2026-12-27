@@ -1,0 +1,280 @@
+/* THEME: mechanical  (only active when <html data-theme="mechanical">)
+
+   An instrument panel / cockpit readout.
+   The rules of the look, so it stays consistent:
+   1. SQUARE panels with a thin outline. Nothing is rounded.
+   2. CORNER BRACKETS (small L-shaped ticks) mark the important panels: cyan when idle,
+      orange when you point at them. Brackets are drawn on top, so they never cut a border.
+   3. ORANGE means "do something / this is on" (buttons, current tab, selected, hover).
+      CYAN means "information" (labels, section numbers, focus ring, brackets).
+   4. LABELS are small monospace capitals, like a readout. Titles use Orbitron.
+   5. The only cut corners are on SOLID orange buttons (nothing is clipped there).
+   Colours come from tokens.css (html[data-theme="mechanical"]), not from this file.
+*/
+
+html[data-theme="mechanical"] {
+    --tick: var(--cyan);                 /* colour of the corner brackets (turns orange on hover) */
+    --cut: 10px;                         /* corner cut on solid orange buttons */
+}
+
+/* ==================================================
+   1. PAGE
+================================================== */
+html[data-theme="mechanical"] body {
+    background-color: var(--bg);
+    background-image:
+        linear-gradient(rgba(62, 230, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(62, 230, 255, 0.028) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-attachment: fixed;
+    font-weight: 500;
+    counter-reset: mech-sec;             /* numbers the section titles: SEC.01, SEC.02 ... */
+}
+html[data-theme="mechanical"] h1,
+html[data-theme="mechanical"] h2,
+html[data-theme="mechanical"] h3,
+html[data-theme="mechanical"] h4,
+html[data-theme="mechanical"] .logo,
+html[data-theme="mechanical"] .sidebar-logo,
+html[data-theme="mechanical"] .section-title { font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 0.08em; }
+html[data-theme="mechanical"] h1 { font-weight: 900; }
+html[data-theme="mechanical"] h2,
+html[data-theme="mechanical"] h3 { font-weight: 700; }
+html[data-theme="mechanical"] :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+html[data-theme="mechanical"] ::selection { background: var(--accent); color: var(--on-accent); }
+html[data-theme="mechanical"] ::-webkit-scrollbar-thumb { border-radius: 0; background: var(--accent-deep); }
+html[data-theme="mechanical"] ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ==================================================
+   2. TOP BAR
+   A thin status line along the top edge: a short orange segment, then a cyan hairline.
+================================================== */
+html[data-theme="mechanical"] .nav {
+    background:
+        linear-gradient(90deg, var(--accent) 0 112px, var(--border-strong) 112px) top / 100% 2px no-repeat,
+        var(--bg-deep);
+    border-bottom: 1px solid var(--border-strong);
+}
+html[data-theme="mechanical"] .logo { color: var(--accent); font-size: 22px; font-weight: 900; text-shadow: 0 0 18px rgba(255, 122, 26, 0.35); }
+html[data-theme="mechanical"] .logo::before {            /* a small diamond marker */
+    content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 14px;
+    border: 2px solid var(--cyan); transform: rotate(45deg) translateY(-1px);
+    box-shadow: 0 0 10px var(--cyan-soft);
+}
+
+html[data-theme="mechanical"] .menu-button,
+html[data-theme="mechanical"] .search-icon,
+html[data-theme="mechanical"] .surprise-button,
+html[data-theme="mechanical"] .profile-button,
+html[data-theme="mechanical"] .search-box input {
+    border-radius: 0; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+html[data-theme="mechanical"] .menu-button:hover,
+html[data-theme="mechanical"] .search-icon:hover,
+html[data-theme="mechanical"] .surprise-button:hover,
+html[data-theme="mechanical"] .profile-button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+html[data-theme="mechanical"] .search-box input:focus { border-color: var(--accent); background: var(--surface-raised); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+html[data-theme="mechanical"] .search-box input::placeholder { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--text-faint); }
+
+/* ==================================================
+   3. HOME / DISCOVER TABS
+================================================== */
+@media (max-width: 700px) {              /* phone bottom bar */
+    html[data-theme="mechanical"] .page-navigation { background: var(--bg-deep); border-bottom: 1px solid var(--border); }
+    html[data-theme="mechanical"] .page-tab-indicator { background: var(--accent); box-shadow: 0 0 12px var(--accent), 0 0 2px #fff; height: 2px; }
+}
+html[data-theme="mechanical"] .page-option { font-family: var(--font-heading); font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; }
+@media (min-width: 701px) {              /* desktop: two full-width keys, the current one lit from the bottom edge */
+    html[data-theme="mechanical"] .page-navigation { background: var(--bg-deep); }
+    html[data-theme="mechanical"] .page-option { background-color: transparent; }
+    html[data-theme="mechanical"] .page-option:hover { background-color: var(--cyan-soft); color: var(--text); }
+    html[data-theme="mechanical"] .page-option[aria-current="page"],
+    html[data-theme="mechanical"] .page-option.active,
+    html[data-theme="mechanical"] .page-option[aria-current="page"]:hover { background-color: transparent; }
+    html[data-theme="mechanical"] .page-tab-indicator { box-shadow: 0 6px 14px -6px var(--accent); }
+}
+
+/* "New to anime?" banner */
+html[data-theme="mechanical"] .journey-banner { border: 1px solid var(--border-strong); border-left: 3px solid var(--accent); border-radius: 0; background: var(--surface); }
+html[data-theme="mechanical"] .journey-banner-link { border-radius: 0; font-family: var(--font-heading); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+
+/* ==================================================
+   4. HERO
+   Four cyan corner brackets frame the picture. (The old scan-line overlay is gone.)
+================================================== */
+html[data-theme="mechanical"] .hero-carousel { position: relative; }
+html[data-theme="mechanical"] .hero-carousel::before {
+    content: ""; position: absolute; inset: 14px; z-index: 5; pointer-events: none; opacity: 0.7;
+    background:
+        linear-gradient(var(--cyan), var(--cyan)) top left / 22px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) top left / 2px 22px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) top right / 22px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) top right / 2px 22px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom left / 22px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom left / 2px 22px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom right / 22px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom right / 2px 22px no-repeat;
+}
+html[data-theme="mechanical"] .hero-title { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900; }
+html[data-theme="mechanical"] .hero-meta,
+html[data-theme="mechanical"] .hero-meta * { font-family: var(--font-mono); font-size: 0.82rem; border-radius: 0; }
+html[data-theme="mechanical"] .hero-buttons button { border-radius: 0; font-family: var(--font-heading); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-theme="mechanical"] .details-button,
+html[data-theme="mechanical"] .ad-btn-primary { clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); border-color: transparent; }
+html[data-theme="mechanical"] .trailer-button { border: 1px solid var(--cyan); background: rgba(3, 5, 7, 0.55); color: var(--cyan); }
+html[data-theme="mechanical"] .trailer-button:hover { background: var(--cyan-soft); border-color: var(--cyan); }
+
+/* Genre row under the hero: square readout labels */
+html[data-theme="mechanical"] .genre-pill,
+html[data-theme="mechanical"] .discover-tab {
+    border-radius: 0; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;
+    background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-muted);
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+html[data-theme="mechanical"] .genre-strip .genre-pill { background: var(--bg-deep); }
+html[data-theme="mechanical"] .genre-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* ==================================================
+   5. SECTION TITLES
+   [orange square]  TITLE  SEC.01
+   The number counts the titles on the page (see counter-reset on body).
+================================================== */
+html[data-theme="mechanical"] .section-title { display: flex; align-items: center; gap: 12px; padding-left: 0; font-size: 1.1rem; font-weight: 700; counter-increment: mech-sec; }
+html[data-theme="mechanical"] .section-title::before {
+    position: static; flex: none; width: 10px; height: 10px; margin: 0;
+    border-radius: 0; background: var(--accent); box-shadow: 0 0 10px rgba(255, 122, 26, 0.5);
+}
+html[data-theme="mechanical"] .section-title::after {
+    content: "SEC." counter(mech-sec, decimal-leading-zero);
+    flex: none; font: 500 10.5px var(--font-mono); letter-spacing: 0.16em; color: var(--cyan); opacity: 0.8;
+    padding: 2px 6px; border: 1px solid var(--border-strong);
+}
+html[data-theme="mechanical"] .because-hint { font-family: var(--font-body); color: var(--text-muted); }
+
+/* ==================================================
+   6. PANELS WITH CORNER BRACKETS
+   Cards and mode cards. The brackets sit on top of the poster (::after); they turn orange on hover.
+================================================== */
+html[data-theme="mechanical"] .anime-card,
+html[data-theme="mechanical"] .mode-card {
+    position: relative; border-radius: 0; background: var(--surface); border: 1px solid var(--border);
+    box-shadow: none; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+html[data-theme="mechanical"] .anime-card::after,
+html[data-theme="mechanical"] .mode-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0.6;
+    background:
+        linear-gradient(var(--tick), var(--tick)) top left / 12px 2px no-repeat,
+        linear-gradient(var(--tick), var(--tick)) top left / 2px 12px no-repeat,
+        linear-gradient(var(--tick), var(--tick)) bottom right / 12px 2px no-repeat,
+        linear-gradient(var(--tick), var(--tick)) bottom right / 2px 12px no-repeat;
+    transition: opacity .18s ease;
+}
+html[data-theme="mechanical"] .anime-card:hover,
+html[data-theme="mechanical"] .anime-card.is-peek,
+html[data-theme="mechanical"] .mode-card:hover:not(:disabled) {
+    --tick: var(--accent); border-color: var(--accent); transform: translateY(-3px);
+    box-shadow: 0 0 0 1px var(--accent-border), 0 14px 30px -12px rgba(255, 122, 26, 0.45);
+}
+html[data-theme="mechanical"] .anime-card:hover::after,
+html[data-theme="mechanical"] .mode-card:hover::after { opacity: 1; }
+html[data-theme="mechanical"] .mode-card[aria-pressed="true"],
+html[data-theme="mechanical"] .mode-card.active { --tick: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+/* Card text: name in condensed capitals, numbers as readouts */
+html[data-theme="mechanical"] .anime-card .title { font-family: var(--font-body); font-size: 1.02rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.2; }
+html[data-theme="mechanical"] .stat-label { font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cyan); opacity: 0.8; }
+html[data-theme="mechanical"] .stat-value { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; }
+html[data-theme="mechanical"] .row-arrow { border-radius: 0; background: rgba(3, 5, 7, 0.88); border: 1px solid var(--border-strong); transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+html[data-theme="mechanical"] .row-arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* "Find anime like..." box */
+html[data-theme="mechanical"] .because-input,
+html[data-theme="mechanical"] .because-btn { border-radius: 0; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; }
+html[data-theme="mechanical"] .because-btn { text-transform: uppercase; }
+html[data-theme="mechanical"] .because-suggest { border-radius: 0; border: 1px solid var(--border-strong); }
+
+/* Discover tabs: a square segmented control, selected = solid orange */
+html[data-theme="mechanical"] .discover-tabs { border-radius: 0; background: var(--surface); border: 1px solid var(--border-strong); }
+html[data-theme="mechanical"] .discover-tab { border: 0; background: transparent; }
+html[data-theme="mechanical"] .discover-tab:hover:not([aria-selected="true"]) { color: var(--cyan); background: var(--cyan-soft); }
+html[data-theme="mechanical"] .discover-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* ==================================================
+   7. DISCOVER PAGE (filters)
+   One big panel; its corner brackets are painted in its own background.
+================================================== */
+html[data-theme="mechanical"] .recommendation-controls {
+    border-radius: 0; border: 1px solid var(--border-strong); margin: var(--space-4) var(--gutter);
+    background:
+        linear-gradient(var(--cyan), var(--cyan)) top left / 18px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) top left / 2px 18px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom right / 18px 2px no-repeat,
+        linear-gradient(var(--cyan), var(--cyan)) bottom right / 2px 18px no-repeat,
+        var(--surface);
+}
+html[data-theme="mechanical"] .recommendation-controls h1 { letter-spacing: 0.1em; }
+html[data-theme="mechanical"] .filter-group h2,
+html[data-theme="mechanical"] .filter-group label { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.16em; }
+html[data-theme="mechanical"] .genre-selector-button,
+html[data-theme="mechanical"] .tag-selector-button,
+html[data-theme="mechanical"] .year-selector-button,
+html[data-theme="mechanical"] .status-selector-button,
+html[data-theme="mechanical"] .format-selector-button,
+html[data-theme="mechanical"] .exclude-selector-button {
+    border-radius: 0; font-family: var(--font-mono); font-size: 0.8rem; background: var(--surface-raised); border: 1px solid var(--border-strong);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+html[data-theme="mechanical"] .genre-selector-button:hover,
+html[data-theme="mechanical"] .tag-selector-button:hover,
+html[data-theme="mechanical"] .year-selector-button:hover,
+html[data-theme="mechanical"] .status-selector-button:hover,
+html[data-theme="mechanical"] .format-selector-button:hover,
+html[data-theme="mechanical"] .exclude-selector-button:hover { border-color: var(--accent); }
+html[data-theme="mechanical"] .action-box { border-radius: 0; border: 1px solid var(--border-strong); }
+html[data-theme="mechanical"] .action-btn { border-radius: 0; }
+html[data-theme="mechanical"] .action-btn:hover { background: var(--accent-soft); color: var(--accent); }
+html[data-theme="mechanical"] .search-panel { border-radius: 0; border: 1px solid var(--border-strong); }
+html[data-theme="mechanical"] .results-more { border-radius: 0; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ==================================================
+   8. SIDE MENU, DETAILS WINDOW, ANIME PAGE
+================================================== */
+html[data-theme="mechanical"] .sidebar { background: var(--bg-deep); border-right: 1px solid var(--border-strong); }
+html[data-theme="mechanical"] .sidebar li > a,
+html[data-theme="mechanical"] .sidebar li > button { border-radius: 0; font-family: var(--font-heading); font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; }
+html[data-theme="mechanical"] .sidebar li > a::before { content: "› "; color: var(--cyan); opacity: 0; transition: opacity var(--ease); }
+html[data-theme="mechanical"] .sidebar li > a:hover::before,
+html[data-theme="mechanical"] .sidebar li > a[aria-current="page"]::before { opacity: 1; }
+html[data-theme="mechanical"] .sidebar li > a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); color: var(--accent); }
+
+html[data-theme="mechanical"] .ad-panel { border-radius: 0; border: 1px solid var(--border-strong); box-shadow: 0 0 0 1px #000, 0 30px 90px rgba(0, 0, 0, 0.7); }
+html[data-theme="mechanical"] .ad-btn,
+html[data-theme="mechanical"] .ap-btn { border-radius: 0; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-theme="mechanical"] .ad-tab { font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-theme="mechanical"] .ad-genre,
+html[data-theme="mechanical"] .ad-tag { border-radius: 0; font-family: var(--font-mono); font-size: 0.74rem; border-color: var(--border-strong); }
+html[data-theme="mechanical"] .ap-badge,
+html[data-theme="mechanical"] .ad-badge { border-radius: 0; font-family: var(--font-mono); font-size: 0.74rem; }
+html[data-theme="mechanical"] .ap-tags li { border-radius: 0; font-family: var(--font-mono); font-size: 0.78rem; }
+html[data-theme="mechanical"] .ap-poster { border-radius: 0; }
+
+/* Genre links on the anime page: square mono labels */
+html[data-theme="mechanical"] .ap-genre-inline a,
+html[data-theme="mechanical"] .ap-sec-genres a { border-radius: 0; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+html[data-theme="mechanical"] .ap-chips.ap-where a,
+html[data-theme="mechanical"] .ad-watch-link { border-radius: 0; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ==================================================
+   9. MY LIBRARY
+================================================== */
+html[data-theme="mechanical"] .library-nav,
+html[data-theme="mechanical"] .library-stat { border-radius: 0; border-color: var(--border-strong); background: var(--surface); }
+html[data-theme="mechanical"] .library-nav-link { border-radius: 0; font-family: var(--font-heading); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+html[data-theme="mechanical"] .library-nav-count { font-family: var(--font-mono); border-radius: 0; }
+html[data-theme="mechanical"] .library-stat strong { color: var(--accent); text-shadow: 0 0 14px rgba(255, 122, 26, 0.45); }
+html[data-theme="mechanical"] .library-stat span { font-family: var(--font-mono); color: var(--cyan); }
+html[data-theme="mechanical"] .browse-tab { border-radius: 0; font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+html[data-theme="mechanical"] .anime-alias[data-tone] { border-radius: 0; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }

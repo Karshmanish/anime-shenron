@@ -1,0 +1,117 @@
+/* ==================================================
+   ANIME-SHENRON SEARCH DROPDOWN
+   ==================================================
+   Styles for the results list built by search.js.
+   The search box itself is styled in style.css.
+   Colors, fonts and spacing come from theme.css.
+*/
+
+.search-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    max-height: min(70vh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.search-panel[hidden] {
+    display: none;
+}
+
+.search-message {
+    padding: var(--space-3);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.search-results {
+    display: grid;
+    gap: 2px;
+    list-style: none;
+}
+
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.search-result.is-active {
+    background: var(--surface-hover);
+}
+
+.search-result img,
+.search-result-placeholder {
+    flex: none;
+    width: 40px;
+    height: 56px;
+    border-radius: 6px;
+    background: var(--surface-raised);
+    object-fit: cover;
+}
+
+.search-result-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.search-result-title {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.search-result-alias {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--accent);
+    font-size: 0.75rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+}
+
+.search-result-meta {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+/* "View all results" row at the end of the dropdown */
+.search-view-all {
+    justify-content: center;
+    margin-top: var(--space-1);
+    padding: var(--space-3);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Up to 1000px (see style.css) the search box is not positioned, so the
+   list anchors to the navbar and spans its full width. */
+@media (max-width: 1000px) {
+    .search-panel {
+        top: 100%;
+        left: var(--space-2);
+        right: var(--space-2);
+    }
+}

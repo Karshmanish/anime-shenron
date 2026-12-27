@@ -1,0 +1,177 @@
+/* ==================================================
+   ANIME-SHENRON DISCOVERY MODES
+   ==================================================
+   The row of mode cards on the recommendation page (built by modes.js).
+   Colors, fonts and spacing come from theme.css. Load after
+   recommendation.css.
+*/
+
+.discovery-modes {
+    padding: var(--space-4) var(--gutter) var(--space-3);
+}
+
+.modes-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.modes-text {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.modes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    list-style: none;
+}
+
+.modes-list > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.mode-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mode-card:hover:not(:disabled) {
+    border-color: var(--accent-border);
+    background: var(--surface-raised);
+}
+
+.mode-card:active:not(:disabled) {
+    transform: scale(0.99);
+}
+
+.mode-card:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+/* The mode whose results are on screen */
+.mode-card[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.mode-card-title {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.mode-card[aria-pressed="true"] .mode-card-title {
+    color: var(--accent);
+}
+
+.mode-card-text {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.mode-card-rule {
+    margin-top: auto;
+    padding-top: var(--space-1);
+    color: var(--text-faint);
+    font-size: 0.75rem;
+}
+
+/* "Roll again", under a card that picks at random while it is on */
+.mode-reroll {
+    align-self: flex-start;
+    height: 30px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mode-reroll[hidden] {
+    display: none;
+}
+
+.mode-reroll:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.mode-reroll:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+/* "Hide anime already in my list" */
+.modes-option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.modes-option[hidden] {
+    display: none;
+}
+
+.modes-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .discovery-modes {
+        padding: var(--space-4) var(--gutter) var(--space-3);
+    }
+
+    /* Phones: the four cards in two columns, and the exact numbers line is
+       left out (it is shown above the results once a card is pressed). */
+    .modes-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .mode-card {
+        padding: 12px;
+    }
+
+    .mode-card-title {
+        font-size: 0.9rem;
+    }
+
+    .mode-card-text {
+        font-size: 0.78rem;
+    }
+
+    .mode-card-rule {
+        display: none;
+    }
+}

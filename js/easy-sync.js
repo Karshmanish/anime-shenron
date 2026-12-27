@@ -1,0 +1,195 @@
+/* Pictures and tap-to-choose for the sync screens. All text is set with textContent. */
+window.EasySync = (() => {
+    const cache = new Map();
+    const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || "" });
+    const FIELDS = "id idMal title{english romaji} coverImage{medium} seasonYear format episodes";
+
+    async function anilist(query, variables) {
+        const res = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query, variables })
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()).data.Page.media;
+    }
+
+    const shape = m => ({
+        id: m.id, mal: m.idMal, title: m.title.english || m.title.romaji,
+        image: m.coverImage?.medium, info: [m.format, m.seasonYear, m.episodes && `${m.episodes} ep`].filter(Boolean).join(" · ")
+    });
+
+    function card(anime) {
+        const box = make("span", "easy-card");
+        const img = make("img", "easy-poster");
+        img.alt = "";
+        if (anime.image) img.src = anime.image;
+        const text = make("span", "easy-text");
+        text.append(make("strong", "", anime.title), make("small", "", anime.info));
+        box.append(img, text);
+        return box;
+    }
+
+    // Pictures for every item that already has an AniList number, in one request.
+    async function posters(items) {
+        const ids = [...new Set(items.map(i => Number(i.dataset.anime)).filter(id => id && !cache.has(id)))];
+        for (let at = 0; at < ids.length; at += 50) {
+            const found = await anilist(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){${FIELDS}}}}`, { ids: ids.slice(at, at + 50) });
+            found.forEach(m => cache.set(m.id, shape(m)));
+        }
+        for (const item of items) {
+            const anime = cache.get(Number(item.dataset.anime));
+            if (anime && !item.querySelector(":scope > .easy-card")) item.prepend(card(anime));
+        }
+    }
+
+    // Look-alikes from the other list, so nobody has to find a number.
+    async function search(item) {
+        const malId = Number(item.dataset.mal);
+        const title = item.dataset.title || cache.get(Number(item.dataset.anime))?.title;
+        if (!title) return [];
+        if (malId) {
+            const found = await anilist(`query($s:String){Page(perPage:4){media(search:$s,type:ANIME){${FIELDS}}}}`, { s: title });
+            return found.map(m => ({ ...shape(m), anilistId: m.id, malId }));
+        }
+        const res = await fetch(`https://api.jikan.moe/v4/anime?limit=4&q=${encodeURIComponent(title)}`);
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()).data.map(m => ({
+            anilistId: Number(item.dataset.anime), malId: m.mal_id, title: m.title_english || m.title,
+            image: m.images?.jpg?.image_url, info: [m.type, m.year, m.episodes && `${m.episodes} ep`].filter(Boolean).join(" · ")
+        }));
+    }
+
+    function picker(item, link) {
+        const open = make("button", "account-btn account-btn-primary", "Find the matching anime");
+        open.type = "button";
+        open.addEventListener("click", async () => {
+            open.disabled = true;
+            open.textContent = "Searching...";
+            try {
+                const results = await search(item);
+                const grid = make("div", "easy-grid");
+                for (const result of results) {
+                    const choice = make("button", "easy-choice");
+                    choice.type = "button";
+                    choice.append(card(result));
+                    choice.addEventListener("click", () => link(result.anilistId, result.malId));
+                    grid.append(choice);
+                }
+                open.replaceWith(results.length ? grid : make("small", "", "No look-alike found. You can hide it or enter the numbers."));
+            } catch {
+                open.disabled = false;
+                open.textContent = "Search failed. Try again";
+            }
+        });
+        return open;
+    }
+
+    function bulk(conflicts, label, apply) {
+        const values = conflicts.filter(c => c.kind !== "entry" && c.field !== "entry");
+        if (values.length < 2) return null;
+        const box = make("div", "easy-bulk");
+        box.append(make("strong", "", `Settle ${values.length} differences at once. Keep the values from:`));
+        for (const source of ["anime-shenron", "anilist", "mal"]) {
+            const usable = values.filter(c => (c.available || ["anime-shenron", "anilist"]).includes(source));
+            if (!usable.length) continue;
+            const button = make("button", "account-btn", `${label(source)} (${usable.length})`);
+            let armed = false;
+            button.type = "button";
+            button.addEventListener("click", () => {
+                if (armed) return apply(usable, source);
+                armed = true;
+                button.textContent = `Tap again to overwrite with ${label(source)}`;
+            });
+            box.append(button);
+        }
+        return box;
+    }
+
+    // Profile photo, kept in this browser only, one per account name.
+    const store = {
+        get: key => { try { return localStorage.getItem(key); } catch { return null; } },
+        set: (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); return true; } catch { return false; } }
+    };
+
+    function paint(target, src) {
+        if (!target) return;
+        target.querySelector(".easy-avatar")?.remove();
+        target.classList.toggle("easy-has-avatar", Boolean(src));
+        if (!src) return;
+        const img = make("img", "easy-avatar");
+        img.alt = "";
+        img.src = src;
+        target.append(img);
+    }
+
+    async function shrink(file) {
+        const bitmap = await createImageBitmap(file);
+        const side = Math.min(bitmap.width, bitmap.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 192;
+        canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 192, 192);
+        return canvas.toDataURL("image/jpeg", 0.85);
+    }
+
+    function avatar(menu) {
+        const header = menu.querySelector(":scope > .account-id");
+        const name = header?.querySelector(".account-name")?.textContent;
+        const signedIn = header && /Anime-Shenron account/.test(header.textContent);
+        if (header && !signedIn && name !== "Guest") return;
+        if (!header) return;
+
+        store.set("easy-avatar-current", signedIn ? name : "");
+        const key = `easy-avatar:${name}`;
+        const show = () => {
+            const src = signedIn ? store.get(key) : null;
+            paint(header.querySelector(".account-avatar"), src);
+            paint(document.querySelector(".profile-button"), src);
+        };
+        show();
+        if (!signedIn) return;
+
+        const row = make("div", "easy-photo");
+        const input = make("input", "");
+        input.type = "file";
+        input.accept = "image/*";
+        input.hidden = true;
+        const change = make("button", "account-btn", "Change photo");
+        const remove = make("button", "account-btn account-btn-quiet", "Remove photo");
+        change.type = remove.type = "button";
+        change.addEventListener("click", () => input.click());
+        remove.addEventListener("click", event => { event.stopPropagation(); store.set(key, ""); show(); });
+        input.addEventListener("change", async () => {
+            try {
+                if (!store.set(key, await shrink(input.files[0]))) throw new Error("full");
+                change.textContent = "Change photo";
+                show();
+            } catch {
+                change.textContent = "Could not use that image. Try another";
+            }
+        });
+        row.append(change, remove, input);
+        header.after(row);
+    }
+
+    const current = store.get("easy-avatar-current");
+    if (current) paint(document.querySelector(".profile-button"), store.get(`easy-avatar:${current}`));
+
+    function decorate(menu, link) {
+        avatar(menu);
+        const items = [...menu.querySelectorAll(".account-item[data-anime], .account-item[data-pick]")];
+        items.filter(i => i.dataset.pick).forEach(i => i.querySelector(".easy-manual").before(picker(i, link)));
+        if (items.length) posters(items).catch(() => {});
+
+        // AniList and MyAnimeList side by side.
+        const accounts = [...menu.querySelectorAll(":scope > button")].filter(b => /^(AniList|MyAnimeList)$/.test(b.textContent));
+        if (accounts.length === 2) {
+            const row = make("div", "easy-accounts");
+            accounts[0].before(row);
+            row.append(...accounts);
+        }
+        menu.querySelector('a[href*="browse.html"]')?.parentElement.classList.add("easy-library");
+    }
+
+    return { decorate, bulk };
+})();

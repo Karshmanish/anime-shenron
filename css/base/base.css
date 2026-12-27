@@ -1,0 +1,147 @@
+/* ==================================================
+   BASE: RESET, PAGE DEFAULTS, FOCUS, SCROLLBARS
+   ==================================================
+   Removes default browser spacing and makes element
+   sizing predictable across the entire website.
+*/
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+}
+
+/* Buttons and inputs do not inherit fonts by default */
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}/* ==================================================
+   SCROLLBARS
+   ==================================================
+   One look for the page scrollbar and every scrollable box
+   (search dropdown, details dialog, filter menus).
+*/
+
+
+/* Chrome, Edge, Safari: a slim rounded orange thumb */
+::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 3px solid transparent;   /* makes the thumb look slim */
+    border-radius: 999px;
+    background: var(--accent-deep);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: var(--accent-hover);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--bg);
+}
+
+/* Boxes with their own background keep a see-through track */
+.search-panel::-webkit-scrollbar-track,
+.ad-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Firefox: it can match the colors but cannot round the thumb */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-color: var(--accent-deep) var(--bg);
+    }
+
+    .search-panel,
+    .ad-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent-deep) transparent;
+    }
+}
+
+/* ==================================================
+   ALWAYS-DARK SURFACES
+   ==================================================
+   These sit on a dark overlay or image whatever the theme, so they keep light
+   text even in the light themes (Manga, Sakura), where --text is dark ink.
+   Add any new dark overlay's selector here.
+*/
+.anime-hover-overlay,
+.anime-feedback,
+.anime-like,
+.anime-hide,
+.row-arrow,
+.ad-close,
+.ad-trailer-caption,
+.ap-top {
+    --text: #f3f4f7;
+    --text-muted: #c9ccd6;
+    --text-faint: #9aa1b2;
+    color: #f3f4f7;
+}

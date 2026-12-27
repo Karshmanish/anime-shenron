@@ -1,0 +1,219 @@
+/* ==================================================
+   ANIME-SHENRON BROWSE PAGE
+   ==================================================
+   Styles for the controls on browse.html: the airing-schedule days,
+   the library status tabs and the "Clear history" button. The cards
+   and the grid are styled by row.css and results.css.
+*/
+
+.browse-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.browse-controls:empty {
+    display: none;
+}
+
+.browse-tab,
+.browse-action {
+    height: 38px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.browse-tab:hover,
+.browse-action:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.browse-tab[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.browse-action {
+    margin-left: auto;
+}
+
+.browse-hint {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.browse-hint a {
+    color: var(--accent);
+}
+
+@media (max-width: 600px) {
+    .browse-tab,
+    .browse-action {
+        height: 34px;
+        padding: 0 var(--space-3);
+    }
+
+    .browse-action {
+        margin-left: 0;
+    }
+}
+
+
+/* ==================================================
+   HISTORY: SELECT MODE
+   "Select" in browse.js turns the cards into a picker.
+================================================== */
+
+/* A second button next to the first one stays beside it, on the right */
+.browse-action + .browse-action {
+    margin-left: 0;
+}
+
+.browse-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.browse-action-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.browse-action-danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: var(--bg);
+}
+
+/* While selecting, the details overlay would only get in the way */
+.results-grid.is-selecting .anime-hover-overlay {
+    display: none;
+}
+
+.results-grid.is-selecting .anime-card {
+    cursor: pointer;
+}
+
+/* The round tick box in the corner of each card */
+.results-grid.is-selecting .anime-card::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 4;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: rgba(12, 13, 17, 0.6);
+    pointer-events: none;
+}
+
+.results-grid .anime-card.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.results-grid .anime-card.is-selected::before {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+/* The tick, drawn with two borders */
+.results-grid .anime-card.is-selected::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--space-2) + 5px);
+    left: calc(var(--space-2) + 9px);
+    z-index: 5;
+    width: 7px;
+    height: 12px;
+    border: solid var(--on-accent);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.results-grid .anime-card.is-selected .poster-image {
+    filter: brightness(0.65);
+}
+
+
+/* ==================================================
+   MY LIBRARY AREA  (My Library, Watchlist, Liked, Not interested)
+   ================================================== */
+
+/* Section bar shared by the four pages */
+.library-nav {
+    display: flex; gap: 4px; width: fit-content; max-width: 100%;
+    margin-top: var(--space-4); padding: 4px;
+    overflow-x: auto; scrollbar-width: none;
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+}
+.library-nav::-webkit-scrollbar { display: none; }
+.library-nav-link {
+    display: inline-flex; align-items: center; gap: 8px; flex: none;
+    padding: 9px 16px; border-radius: calc(var(--radius-lg) - 4px);
+    color: var(--text-muted); font-size: 0.9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+    transition: background-color var(--ease), color var(--ease);
+}
+.library-nav-link:hover { background: var(--surface-hover); color: var(--text); }
+.library-nav-link[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.library-nav-count {
+    min-width: 22px; padding: 1px 7px; border-radius: 999px;
+    background: rgba(127, 127, 127, 0.22); font-size: 0.75rem; text-align: center;
+}
+.library-nav-link[aria-current="page"] .library-nav-count { background: rgba(0, 0, 0, 0.22); }
+
+/* Stats strip */
+.library-stats { flex-basis: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.library-stat {
+    display: flex; flex-direction: column; gap: 4px; padding: var(--space-4);
+    border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+}
+.library-stat strong { font: 700 1.8rem/1 var(--font-heading); color: var(--text); }
+.library-stat span { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+/* Coloured dot on each status filter */
+.browse-tab[data-status]::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+    border-radius: 50%; background: var(--text-faint);
+}
+.browse-tab[data-status="WATCHING"]::before { background: var(--status-watching); }
+.browse-tab[data-status="COMPLETED"]::before { background: var(--status-completed); }
+.browse-tab[data-status="PLAN_TO_WATCH"]::before { background: var(--status-plan); }
+.browse-tab[data-status="ON_HOLD"]::before { background: var(--status-hold); }
+.browse-tab[data-status="DROPPED"]::before { background: var(--status-dropped); }
+
+/* The line under a card title becomes a status chip */
+.anime-alias[data-tone] {
+    display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%;
+    padding: 3px 10px; border-radius: 999px;
+    background: color-mix(in srgb, var(--tone) 16%, transparent);
+    color: var(--tone); font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.anime-alias[data-tone]::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); }
+.anime-alias[data-tone="WATCHING"] { --tone: var(--status-watching); }
+.anime-alias[data-tone="COMPLETED"] { --tone: var(--status-completed); }
+.anime-alias[data-tone="PLAN_TO_WATCH"] { --tone: var(--status-plan); }
+.anime-alias[data-tone="ON_HOLD"] { --tone: var(--status-hold); }
+.anime-alias[data-tone="DROPPED"] { --tone: var(--status-dropped); }
+.anime-alias[data-tone="LIKED"] { --tone: var(--status-liked); }
+.anime-alias[data-tone="HIDDEN"] { --tone: var(--status-hidden); }
+
+@media (max-width: 600px) {
+    .library-stats { grid-template-columns: repeat(2, 1fr); }
+    .library-nav { width: 100%; }
+    html[data-theme] .library-nav-link { padding: 8px 11px; font-size: 0.82rem; gap: 6px; }
+}

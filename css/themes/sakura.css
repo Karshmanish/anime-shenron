@@ -1,0 +1,160 @@
+/* THEME: sakura  (only active when <html data-theme="sakura">) */
+
+html[data-theme="sakura"] body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(60vw 50vh at 0% 0%, rgba(255, 170, 200, 0.35), transparent 60%),
+        radial-gradient(50vw 50vh at 100% 25%, rgba(190, 170, 255, 0.28), transparent 60%);
+    background-attachment: fixed;
+}
+html[data-theme="sakura"] h1,
+html[data-theme="sakura"] h2,
+html[data-theme="sakura"] h3,
+html[data-theme="sakura"] h4,
+html[data-theme="sakura"] .logo,
+html[data-theme="sakura"] .sidebar-logo,
+html[data-theme="sakura"] .section-title { font-family: var(--font-heading); font-weight: 700; }
+html[data-theme="sakura"] .nav { background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); box-shadow: 0 4px 22px rgba(200, 90, 130, 0.12); }
+html[data-theme="sakura"] .logo { color: var(--accent-deep); font-size: 24px; }
+html[data-theme="sakura"] .logo::after { content: " ✿"; color: var(--accent); }
+html[data-theme="sakura"] .menu-button,
+html[data-theme="sakura"] .search-icon,
+html[data-theme="sakura"] .surprise-button,
+html[data-theme="sakura"] .profile-button,
+html[data-theme="sakura"] .search-box input {
+    background: #fff; color: var(--text); border: 1px solid var(--border-strong);
+    box-shadow: 0 2px 8px rgba(200, 90, 130, 0.1);
+}
+html[data-theme="sakura"] .search-box input,
+html[data-theme="sakura"] .search-icon,
+html[data-theme="sakura"] .surprise-button,
+html[data-theme="sakura"] .menu-button { border-radius: 999px; }
+html[data-theme="sakura"] .search-box input { padding-left: 20px; }
+html[data-theme="sakura"] .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+html[data-theme="sakura"] .menu-button:hover,
+html[data-theme="sakura"] .search-icon:hover,
+html[data-theme="sakura"] .surprise-button:hover,
+html[data-theme="sakura"] .profile-button:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+html[data-theme="sakura"] .page-option { font-weight: 700; color: var(--text-muted); }
+/* Phone bottom bar */
+@media (max-width: 700px) {
+    html[data-theme="sakura"] .page-navigation { background: rgba(255, 255, 255, 0.8); border-bottom: 1px solid var(--border); }
+    html[data-theme="sakura"] .page-option[aria-current="page"],
+    html[data-theme="sakura"] .page-option.active { color: var(--accent-deep); }
+    html[data-theme="sakura"] .page-tab-indicator { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+}
+/* Desktop: two full-width tabs. The current one gets a pink-to-lilac underline and a soft petal glow */
+@media (min-width: 701px) {
+    html[data-theme="sakura"] .page-navigation { background: rgba(255, 255, 255, 0.85); }
+    html[data-theme="sakura"] .page-option:hover { background: var(--accent-soft); color: var(--accent-deep); }
+    html[data-theme="sakura"] .page-option[aria-current="page"],
+    html[data-theme="sakura"] .page-option.active,
+    html[data-theme="sakura"] .page-option[aria-current="page"]:hover { color: var(--accent-deep); }
+    html[data-theme="sakura"] .page-tab-indicator { border-bottom: 0;
+        background: linear-gradient(90deg, var(--accent), var(--cyan)) bottom / 100% 3px no-repeat,
+                    linear-gradient(to top, var(--accent-soft), transparent 90%); }
+}
+html[data-theme="sakura"] .sidebar { background: #fff; border-right: 1px solid var(--border); box-shadow: 8px 0 40px rgba(200, 90, 130, 0.15); }
+html[data-theme="sakura"] .sidebar li > a,
+html[data-theme="sakura"] .sidebar li > button { border-radius: 14px; margin: 2px 10px; width: calc(100% - 20px); padding: 13px 16px; font-weight: 600; }
+html[data-theme="sakura"] .sidebar li > a:hover { background: var(--accent-soft); color: var(--accent-deep); }
+html[data-theme="sakura"] .sidebar li > a[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: none; }
+html[data-theme="sakura"] .close-button { background: #fff; color: var(--text); }
+html[data-theme="sakura"] .sidebar-overlay { background: rgba(80, 30, 50, 0.35); }
+html[data-theme="sakura"] .section-title { border: 0; font-size: 1.5rem; }
+html[data-theme="sakura"] .section-title::after { content: " ✿"; color: var(--accent); font-size: 0.8em; }
+html[data-theme="sakura"] .anime-card,
+html[data-theme="sakura"] .mode-card,
+html[data-theme="sakura"] .recommendation-controls,
+html[data-theme="sakura"] .search-panel,
+html[data-theme="sakura"] .journey-banner {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    box-shadow: 0 8px 26px rgba(200, 90, 130, 0.13);
+}
+html[data-theme="sakura"] .anime-card,
+html[data-theme="sakura"] .mode-card { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+html[data-theme="sakura"] .anime-card:hover,
+html[data-theme="sakura"] .mode-card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(200, 90, 130, 0.25); }
+html[data-theme="sakura"] .recommendation-controls { margin: 24px 20px; padding: 36px; border-radius: 32px; }
+html[data-theme="sakura"] .genre-pill,
+html[data-theme="sakura"] .discover-tab,
+html[data-theme="sakura"] .genre-selector-button,
+html[data-theme="sakura"] .tag-selector-button,
+html[data-theme="sakura"] .year-selector-button,
+html[data-theme="sakura"] .status-selector-button,
+html[data-theme="sakura"] .format-selector-button,
+html[data-theme="sakura"] .exclude-selector-button,
+html[data-theme="sakura"] .sf-button,
+html[data-theme="sakura"] .action-box,
+html[data-theme="sakura"] .details-button,
+html[data-theme="sakura"] .action-btn {
+    border-radius: 999px; background: #fff; border: 1px solid var(--border-strong); color: var(--text);
+}
+html[data-theme="sakura"] .genre-selector-button,
+html[data-theme="sakura"] .tag-selector-button,
+html[data-theme="sakura"] .year-selector-button,
+html[data-theme="sakura"] .status-selector-button,
+html[data-theme="sakura"] .format-selector-button,
+html[data-theme="sakura"] .exclude-selector-button { padding-left: 18px; }
+html[data-theme="sakura"] .genre-pill:hover,
+html[data-theme="sakura"] .discover-tab:hover { background: var(--accent-soft); color: var(--accent-deep); }
+html[data-theme="sakura"] .discover-tab[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+html[data-theme="sakura"] .action-btn { border: 0; background: transparent; }
+html[data-theme="sakura"] .filter-group h2,
+html[data-theme="sakura"] .filter-group label { font-size: 0.8rem; font-weight: 700; color: var(--accent-deep); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-theme="sakura"] .sf-menu { border-radius: 18px; background: #fff; border: 1px solid var(--border-strong); box-shadow: 0 12px 30px rgba(200, 90, 130, 0.2); }
+html[data-theme="sakura"] .hero-carousel { --bg: #2a1620; --text: #fff; --text-muted: #f0e2e8; --text-faint: #d8c4cc; color: #fff; border-radius: 0 0 36px 36px; }
+html[data-theme="sakura"] .hero-title { font-weight: 700; }
+html[data-theme="sakura"] ::-webkit-scrollbar-track { background: var(--bg); }
+html[data-theme="sakura"] ::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--accent); }
+html[data-theme="sakura"] ::selection { background: var(--accent); color: #fff; }
+html[data-theme="sakura"] .hero-carousel .details-button { background: var(--accent); color: #fff; border-color: transparent; }
+
+/* My Library area */
+html[data-theme="sakura"] .library-nav,
+html[data-theme="sakura"] .library-stat { background: #fff; border-color: var(--border); box-shadow: 0 8px 24px rgba(200, 90, 130, 0.12); }
+html[data-theme="sakura"] .library-nav { border-radius: 999px; }
+html[data-theme="sakura"] .library-nav-link { border-radius: 999px; }
+html[data-theme="sakura"] .library-nav-link:hover { background: var(--accent-soft); color: var(--accent-deep); }
+html[data-theme="sakura"] .library-nav-link[aria-current="page"] { background: var(--accent); color: #fff; }
+html[data-theme="sakura"] .library-stat { border-radius: var(--radius-lg); }
+html[data-theme="sakura"] .library-stat strong { color: var(--accent-deep); }
+html[data-theme="sakura"] .browse-tab { background: #fff; color: var(--text-muted); }
+html[data-theme="sakura"] .browse-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Anime page / dialog: accent chips need a darker text colour on light backgrounds */
+html[data-theme="sakura"] .ap-chips li,
+html[data-theme="sakura"] .ap-chips a,
+html[data-theme="sakura"] .ap-badge-hot,
+html[data-theme="sakura"] .ad-chip { color: var(--accent-deep); }
+
+
+/* Details dialog: links and chips need a darker accent on a light surface */
+html[data-theme="sakura"] .ad-full-link,
+html[data-theme="sakura"] .ad-watch-link,
+html[data-theme="sakura"] .ad-genre,
+html[data-theme="sakura"] .ad-more { color: var(--accent-deep); }
+
+/* Where to watch + dialog tags */
+html[data-theme="sakura"] .ad-tag { border-radius: 999px; background: #fff; color: var(--text); border-color: var(--border-strong); }
+html[data-theme="sakura"] .ad-tag small { color: var(--accent-deep); }
+html[data-theme="sakura"] .ap-chips.ap-where a { color: var(--accent-deep); }
+html[data-theme="sakura"] .ap-chips.ap-where a:hover { color: #fff; }
+
+/* active tab text needs a darker accent on a light surface */
+html[data-theme="sakura"] .ad-tab[aria-selected="true"] { color: var(--accent-deep); }
+
+/* "Because you liked" row */
+html[data-theme="sakura"] .because-input,
+html[data-theme="sakura"] .because-btn { background: #fff; box-shadow: 0 2px 8px rgba(200,90,130,0.1); }
+html[data-theme="sakura"] .because-suggest { background: #fff; box-shadow: 0 14px 34px rgba(200,90,130,0.25); }
+
+/* Genre row under the hero */
+html[data-theme="sakura"] .genre-strip::before { display: none; }
+
+/* Genre links on the anime page: white pills, pink on hover */
+html[data-theme="sakura"] .ap-genre-inline a,
+html[data-theme="sakura"] .ap-sec-genres a { background: #fff; color: var(--accent-deep); border-color: var(--border-strong); }
+html[data-theme="sakura"] .ap-genre-inline a:hover,
+html[data-theme="sakura"] .ap-sec-genres a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }

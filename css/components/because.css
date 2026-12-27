@@ -1,0 +1,93 @@
+/* ==================================================
+   "BECAUSE YOU LIKED ..." ROW: header, search box, buttons
+   ==================================================
+   Built by js/because.js. Only the header area is styled here; the cards
+   use the normal row styles (row.css).
+*/
+
+/* One line: the title on the left, search + Shuffle + My picks always on the right.
+   A long title is shortened with "..." instead of pushing the tools onto a second line. */
+.because-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+.because-head .section-title {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.because-tools { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin-left: auto; }
+/* The search box stays put on the far right; the buttons appear to its left */
+.because-auto { order: 1; }
+.because-shuffle { order: 2; }
+.because-search { order: 3; }
+
+/* search box + dropdown */
+.because-search { position: relative; width: clamp(190px, 24vw, 300px); }
+.because-search-icon {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--text-faint); pointer-events: none; z-index: 2;
+}
+.because-input {
+    width: 100%; height: 40px; padding: 0 14px 0 38px;
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    background: var(--surface-raised); color: var(--text);
+    font: inherit; font-size: 0.9rem;
+}
+.because-input::placeholder { color: var(--text-faint); }
+.because-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+
+.because-suggest {
+    position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0;
+    max-height: 340px; margin: 0; padding: 4px; overflow-y: auto; list-style: none;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    background: var(--surface); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+.because-suggest[hidden] { display: none; }
+.because-suggest li {
+    display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+    border-radius: var(--radius-sm); cursor: pointer;
+}
+.because-suggest li.is-active { background: var(--surface-hover); }
+.because-suggest img, .because-thumb {
+    flex: none; width: 36px; height: 50px; border-radius: 4px; object-fit: cover; background: var(--surface-hover);
+}
+.because-suggest-text { display: flex; flex-direction: column; min-width: 0; }
+.because-suggest-text strong { display: block; overflow: hidden; font-size: 0.85rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.because-suggest-text small { color: var(--text-muted); font-size: 0.72rem; }
+.because-suggest .because-suggest-empty { padding: 12px; color: var(--text-muted); font-size: 0.85rem; cursor: default; }
+
+/* buttons */
+.because-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px;
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    background: var(--surface-raised); color: var(--text);
+    font: 600 0.85rem var(--font-body); cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.because-btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+.because-btn:active svg { transform: rotate(180deg); }
+.because-btn svg { transition: transform 0.25s ease; }
+.because-btn[hidden], .row-wrapper[hidden] { display: none; }
+
+.because-hint { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: 0.9rem; }
+
+/* Phone: title on the first line, then ONE line with the search box taking the free space and
+   the buttons on the right (Shuffle shows only its icon) */
+@media (max-width: 700px) {
+    .because-head { flex-wrap: wrap; gap: var(--space-3); }
+    .because-head .section-title { flex: 1 1 100%; overflow: visible; white-space: normal; }
+    .because-tools { flex: 1 1 100%; margin-left: 0; }
+    .because-search { order: 0; flex: 1 1 0; min-width: 0; width: auto; }
+    .because-shuffle { order: 1; }
+    .because-auto { order: 2; }
+    .because-btn { padding: 0 12px; }
+    .because-btn-label { display: none; }
+    .because-auto { padding: 0 14px; }
+}

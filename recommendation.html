@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        /* Apply the saved theme before first paint (no flash). Must stay in <head>. */
+        (function () { var t = "classic"; try { t = localStorage.getItem("shenron-theme") || t; } catch (e) {}
+          if (["classic","mechanical","manga","neon","sakura"].indexOf(t) < 0) t = "classic";
+          document.documentElement.setAttribute("data-theme", t); })();
+    </script>
+    <title>Discover | Anime-Shenron</title>
+    <meta name="description" content="Discover anime with filters for genre, year, score and more, and get recommendations tailored to what you like.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&family=Tilt+Neon&family=Space+Grotesk:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/base/tokens.css?v=20261119a">
+    <link rel="stylesheet" href="css/base/base.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/navbar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/sidebar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/page-nav.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/details.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/search.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/row.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/hidden.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/results.css?v=20261119a">
+    <link rel="stylesheet" href="css/pages/recommendation.css?v=20261119a">
+    <link rel="stylesheet" href="css/pages/filters-extra.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/modes.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/account.css?v=20261226a">
+    <link rel="stylesheet" href="css/themes/classic.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/mechanical.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/manga.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/neon.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/sakura.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/mobile.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/mobile-tabbar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/polish.css?v=20261227b">
+    <link rel="stylesheet" href="css/layout/footer.css?v=1">
+</head>
+<body>
+
+    <!-- ==================================================
+         1. HEADER & NAVIGATION
+         ==================================================
+         Shared navbar used across the website:
+         - Menu button
+         - Website logo
+         - Search box
+         - Profile button
+    -->
+    <header>
+        <nav class="nav">
+
+            <!-- Left side of navbar -->
+            <div class="nav-left">
+
+                <!-- Opens the sidebar -->
+                <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    ☰
+                </button>
+
+            <!-- Website logo -->
+                <div class="logo">
+                    Anime-Shenron
+                </div>
+            </div>
+            <!-- Website search box -->
+            <form class="search-box" role="search">
+                <input type="text" placeholder="Search anime...">
+                <button class="search-icon" type="submit" aria-label="Search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+
+                <!-- Surprise button: opens a random underrated anime (surprise.js) -->
+                <button class="surprise-button" id="surpriseButton" type="button"
+                        aria-label="Surprise me: open a random underrated anime" title="Surprise me">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                </button>
+            </form>
+
+            <!-- Right side of navbar -->
+            <div class="nav-right">
+
+                <!-- User profile button -->
+                <button class="profile-button" aria-label="Profile">
+                    <span class="profile-icon"></span>
+                </button>
+
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- ==================================================
+         2. SIDEBAR NAVIGATION
+         ==================================================
+         Shared sidebar used for website navigation.
+         app.js controls opening and closing it.
+    -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Sidebar header -->
+        <div class="sidebar-header">
+
+            <!-- Sidebar logo -->
+            <div class="sidebar-logo">
+                Anime-Shenron
+            </div>
+
+            <!-- Closes the sidebar -->
+            <button class="close-button" id="closeButton" type="button" aria-label="Close menu">
+                ×
+            </button>
+
+        </div>
+
+        <!-- Visual divider -->
+        <hr class="sidebar-divider">
+
+        <!-- Sidebar navigation options -->
+        <ul>
+            <li><button>Home</button></li>
+            <li><button>Trending</button></li>
+            <li><button>Schedule</button></li>
+            <li><button>History</button></li>
+            <li><button>My Library</button></li>
+            <li><button>Watchlist</button></li>
+        </ul>
+
+    </aside>
+
+    <!-- Overlay shown behind the sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+    <!-- ==================================================
+         3. PAGE NAVIGATION
+         ==================================================
+         Shared navigation between the two main pages:
+         - Home
+         - Discover
+    -->
+    <div class="page-navigation" data-current="recommendation">
+
+        <!-- Home page -->
+        <a href="index.html" class="page-option" data-page="rating">
+            <svg class="page-option-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/></svg>
+            <span>Home</span>
+        </a>
+
+        <!-- Discover page -->
+        <a href="recommendation.html" class="page-option" data-page="recommendation" aria-current="page">
+            <svg class="page-option-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Discover</span>
+        </a>
+
+        <!-- The line under the current tab. It slides from one tab to the other
+             when you switch pages (see "page transitions" in style.css). -->
+        <span class="page-tab-indicator" aria-hidden="true"></span>
+
+    </div>
+
+
+    <!-- ==================================================
+         4. RECOMMENDATION CONTROLS
+         ==================================================
+         This section contains the controls used by the
+         user to tell Anime-Shenron what kind of anime
+         they want recommended.
+
+         recommendation.js will handle the interaction.
+    -->
+    <section class="recommendation-controls">
+
+        <!-- Main heading -->
+        <h1>
+            Find Your Next Anime
+        </h1>
+        <!-- ==============================
+             GENRE FILTER
+             ==============================
+             Allows the user to select multiple
+             genres for recommendations.
+        -->
+        <div class="filter-container">
+            <div class="filter-group">
+
+                <h2>
+                    Genre
+                </h2>
+
+                <div class="genre-selector">
+
+                    <!-- Main genre selector -->
+                    <div
+                        class="genre-selector-button"
+                        id="genreButton"
+                    >
+
+                        <!-- Selected genre tags appear here -->
+                        <span class="selected-genres" id="selectedGenres">
+                            <input
+                                type="text"
+                                class="genre-input"
+                                id="genreInput"
+                                placeholder="Any Genre"
+                                autocomplete="off"
+                                aria-label="Type a genre "
+                            >
+                        </span>
+
+                        <!-- Clears all selected genres -->
+                        <button
+                            type="button"
+                            class="clear-genres"
+                            id="clearGenres"
+                            aria-label="Clear selected genres"
+                        >
+                            ×
+                        </button>
+
+                        <!-- Dropdown arrow -->
+                        <span class="genre-arrow">
+                            ▼
+                        </span>
+
+                    </div>
+
+
+                    <!-- Genre dropdown -->
+                    <div
+                        class="genre-menu"
+                        id="genreMenu"
+                    >
+
+                        <button type="button" data-genre="Action">
+                            Action
+                        </button>
+
+                        <button type="button" data-genre="Adventure">
+                            Adventure
+                        </button>
+
+                        <button type="button" data-genre="Comedy">
+                            Comedy
+                        </button>
+
+                        <button type="button" data-genre="Drama">
+                            Drama
+                        </button>
+
+                        <button type="button" data-genre="Fantasy">
+                            Fantasy
+                        </button>
+
+                        <button type="button" data-genre="Romance">
+                            Romance
+                        </button>
+
+                        <button type="button" data-genre="Sci-Fi">
+                            Sci-Fi
+                        </button>
+
+                        <button type="button" data-genre="Horror">
+                            Horror
+                        </button>
+
+                        <button type="button" data-genre="Mystery">
+                            Mystery
+                        </button>
+
+                        <button type="button" data-genre="Sports">
+                            Sports
+                        </button>
+
+                        <button type="button" data-genre="Supernatural">
+                            Supernatural
+                        </button>
+
+                        <button type="button" data-genre="Thriller">
+                            Thriller
+                        </button>
+
+                        <button type="button" data-genre="Psychological">
+                            Psychological
+                        </button>
+
+                        <button type="button" data-genre="Historical">
+                            Historical
+                        </button>
+
+                        <button type="button" data-genre="Ecchi">
+                            Ecchi
+                        </button>
+
+                        <button type="button" data-genre="Mahou Shoujo">
+                            Mahou Shoujo
+                        </button>
+
+                        <button type="button" data-genre="Mecha">
+                            Mecha
+                        </button>
+
+                        <button type="button" data-genre="Music">
+                            Music
+                        </button>
+
+                        <button type="button" data-genre="Slice of Life">
+                            Slice of Life
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+                
+            <div class="filter-group">
+                <h2>Tags</h2>
+                <div class="tag-selector">
+                    <div class="tag-selector-button" id="tagButton">
+                        <span class="selected-tags" id="selectedTags">
+                            <input
+                                type="text"
+                                class="tag-input"
+                                id="tagInput"
+                                placeholder="Any Tag"
+                                autocomplete="off"
+                                aria-label="Search anime tags"
+                            >
+                        </span>
+
+                        <button
+                            type="button"
+                            class="clear-tags"
+                            id="clearTags"
+                            aria-label="Clear selected tags"
+                        >×</button>
+
+                        <span class="tag-arrow">▼</span>
+                    </div>
+
+                    <div class="tag-menu" id="tagMenu"></div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                YEAR SELECTOR
+            ========================================= -->
+            <div class="filter-group">
+                <h2>Year</h2>
+                <div class="year-selector">
+                    <div class="year-selector-button" id="yearButton">
+                        <span class="selected-years" id="selectedYears">
+                            <input
+                                type="text"
+                                class="year-input"
+                                id="yearInput"
+                                placeholder="Any Year"
+                                autocomplete="off"
+                                aria-label="Search anime release year"
+                            >
+                        </span>
+
+                        <button
+                            type="button"
+                            class="clear-years"
+                            id="clearYears"
+                            aria-label="Clear selected year"
+                        >×</button>
+
+                        <span class="year-arrow">▼</span>
+                    </div>
+
+                    <div class="year-menu" id="yearMenu"></div>
+                </div>
+            </div>
+            
+            <!-- =========================================
+                AIRING STATUS SELECTOR
+            ========================================= -->
+            <div class="filter-group">
+                <h2>Status</h2>
+                <div class="status-selector">
+                    <div class="status-selector-button" id="statusButton">
+                        <span class="selected-status" id="selectedStatus">
+                            <input
+                                type="text"
+                                class="status-input"
+                                id="statusInput"
+                                placeholder="Any Status"
+                                autocomplete="off"
+                                aria-label="Search anime airing status"
+                            >
+                        </span>
+
+                        <button
+                            type="button"
+                            class="clear-status"
+                            id="clearStatus"
+                            aria-label="Clear selected status"
+                        >×</button>
+
+                        <span class="status-arrow">▼</span>
+                    </div>
+
+                    <div class="status-menu" id="statusMenu"></div>
+                </div>
+            </div>
+            <!-- =========================================
+                FORMAT SELECTOR
+            ========================================= -->
+            <div class="filter-group">
+                <h2>Format</h2>
+                <div class="format-selector">
+                    <div class="format-selector-button" id="formatButton">
+                        <span class="selected-format" id="selectedFormat">
+                            <input
+                                type="text"
+                                class="format-input"
+                                id="formatInput"
+                                placeholder="Any Format"
+                                autocomplete="off"
+                                aria-label="Search anime format"
+                            >
+                        </span>
+
+                        <button
+                            type="button"
+                            class="clear-format"
+                            id="clearFormat"
+                            aria-label="Clear selected format"
+                        >×</button>
+
+                        <span class="format-arrow">▼</span>
+                    </div>
+
+                    <div class="format-menu" id="formatMenu"></div>
+                </div>
+            </div>
+        </div> <!-- This is the existing closing tag for .filter-container -->
+        <div class="filter-container filter-container-extra" id="extraFilters" hidden></div>
+                    <!-- =========================================
+                 NEW: FILTER ACTIONS (APPLY / RESET / EXPAND)
+                 ========================================= -->
+
+            <div class="filter-actions-wrapper">
+                <!-- Names on top of the box -->
+                <div class="action-labels">
+                    <span>Apply</span>
+                    <span>Reset</span>
+                    <span>Expand</span>
+                </div>
+                
+                <!-- The segmented box with icons -->
+                <div class="action-box">
+                    <button type="button" class="action-btn" id="applyFilters" aria-label="Apply">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+                    </button>
+                    
+                    <button type="button" class="action-btn" id="resetFilters" aria-label="Reset">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                    </button>
+                    
+                    <button type="button" class="action-btn" id="expandFilters" aria-label="Expand">
+                        <svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+    </section>
+    <!-- ==================================================
+         DISCOVERY MODES
+         modes.js fills this in. Each card runs a ready-made search.
+         ================================================== -->
+    <section class="discovery-modes" id="discoveryModes"></section>
+
+    <section class="results-section" id="searchResultsSection" hidden
+            aria-labelledby="resultsHeading">
+        <h2 class="results-title" id="resultsHeading"></h2>
+        <p class="results-count" role="status"></p>
+        <ul class="results-grid"></ul>
+        <button class="results-more" type="button" hidden>Show more</button>
+    </section>
+
+
+    <!-- ==================================================
+         5. JAVASCRIPT
+         ==================================================
+         app.js              → shared website functionality
+         recommendation.js   → recommendation page logic
+    -->
+
+    <!-- Shared functionality -->
+    <script src="js/app.js?v=20261119a"></script>
+<script src="js/utils.js?v=20261119a"></script>
+<script src="js/api.js?v=20261119a"></script>
+<script src="js/backend.js?v=20261225a"></script>
+<script src="js/library.js?v=20261119a"></script>
+<script src="js/hidden.js?v=20261119a"></script>
+<script src="js/likes.js?v=20261119a"></script>
+<script src="js/underrated.js?v=20261119a"></script>
+<script src="js/row.js?v=20261119a"></script>
+<script src="js/details.js?v=20261119a"></script>
+<script src="js/library-bridge.js?v=20261119a"></script>
+<script src="js/search.js?v=20261119a"></script>
+<script src="js/surprise.js?v=20261119a"></script>
+<script src="js/pagenav.js?v=20261119a"></script>
+<script src="js/results.js?v=20261119a"></script>
+<script src="js/sidebar.js?v=20261119a"></script>
+<script src="js/easy-sync.js?v=20261227b"></script>
+<script src="js/account.js?v=20261227a"></script>
+<script src="js/recommendation.js?v=20261119a"></script>
+<script src="js/filters-extra.js?v=20261119a"></script>
+<script src="js/filters-apply.js?v=20261119a"></script>
+<script src="js/modes.js?v=20261119a"></script>
+<script src="js/theme.js?v=20261119a"></script>
+<script src="js/scroll-hint.js?v=20261119a"></script>
+<script src="js/touch-cards.js?v=20261119a"></script>
+<script src="js/mobile-nav.js?v=20261119a"></script>
+<script src="js/footer.js?v=1"></script>
+</body>
+</html>

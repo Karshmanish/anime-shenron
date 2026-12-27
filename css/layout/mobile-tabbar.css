@@ -1,0 +1,11 @@
+/* Phones: bottom tab bar (every theme) */
+@media (max-width: 700px) {
+html[data-theme] .page-navigation { position: fixed; left: 0; bottom: 0; width: 100%; z-index: 70;
+        display: grid; grid-template-columns: 1fr 1fr;
+        background: var(--bg-deep); border: 0; border-top: 2px solid var(--border-strong);
+        padding-bottom: env(safe-area-inset-bottom); }
+html[data-theme] .page-option { flex-direction: column; gap: 3px; padding: 9px 0 8px; font-size: 12px; letter-spacing: 0.1em; }
+html[data-theme] .page-option-icon { width: 22px; height: 22px; }
+html[data-theme] .page-tab-indicator { top: -2px; bottom: auto; }
+html[data-theme] body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+}

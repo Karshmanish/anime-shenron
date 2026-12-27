@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Basic page settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Browser tab title -->
+    <script>
+        /* Apply the saved theme before first paint (no flash). Must stay in <head>. */
+        (function () { var t = "classic"; try { t = localStorage.getItem("shenron-theme") || t; } catch (e) {}
+          if (["classic","mechanical","manga","neon","sakura"].indexOf(t) < 0) t = "classic";
+          document.documentElement.setAttribute("data-theme", t); })();
+    </script>
+    <title>Anime-Shenron</title>
+    <meta name="description" content="Anime-Shenron: discover, track and get recommendations for anime. Trending, top rated and hidden gems in five themes.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%90%89%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600&family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&family=Tilt+Neon&family=Space+Grotesk:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://graphql.anilist.co">
+    <link rel="preconnect" href="https://s4.anilist.co">
+
+    <link rel="stylesheet" href="css/base/tokens.css?v=20261119a">
+    <link rel="stylesheet" href="css/base/base.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/navbar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/sidebar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/page-nav.css?v=20261119a">
+    <link rel="stylesheet" href="css/pages/hero.css?v=20261119a">
+    <link rel="stylesheet" href="css/pages/genres.css?v=20261119a">
+    <link rel="stylesheet" href="css/pages/journey.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/row.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/because.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/hidden.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/details.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/search.css?v=20261119a">
+    <link rel="stylesheet" href="css/components/account.css?v=20261226a">
+    <link rel="stylesheet" href="css/themes/classic.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/mechanical.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/manga.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/neon.css?v=20261119a">
+    <link rel="stylesheet" href="css/themes/sakura.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/mobile.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/mobile-tabbar.css?v=20261119a">
+    <link rel="stylesheet" href="css/layout/polish.css?v=20261227b">
+    <link rel="stylesheet" href="css/layout/footer.css?v=1">
+</head>
+
+<body class="page-home">
+
+    <!-- ==================================================
+         1. HEADER & NAVIGATION
+         ==================================================
+         Contains the main navigation bar:
+         - Menu button
+         - Website logo
+         - Search box
+         - Profile button
+    -->
+    <header>
+        <nav class="nav">
+
+            <!-- Left side of navbar -->
+            <div class="nav-left">
+
+                <!-- Opens the sidebar menu -->
+                <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    ☰
+                </button>
+
+                <!-- Website logo -->
+                <div class="logo">
+                    Anime-Shenron
+                </div>
+
+            </div>
+
+            <!-- Website search box -->
+            <form class="search-box">
+                <input type="text" placeholder="Search anime...">
+
+                <!-- Search button -->
+                <button class="search-icon" type="submit" aria-label="Search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+
+                <!-- Surprise button: opens a random underrated anime (surprise.js) -->
+                <button class="surprise-button" id="surpriseButton" type="button"
+                        aria-label="Surprise me: open a random underrated anime" title="Surprise me">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                </button>
+            </form>
+
+            <!-- Right side of navbar -->
+            <div class="nav-right">
+
+                <!-- User profile button -->
+                <button class="profile-button" aria-label="Profile">
+                    <span class="profile-icon"></span>
+                </button>
+
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- ==================================================
+         2. SIDEBAR NAVIGATION
+         ==================================================
+         Hidden sidebar containing additional website
+         navigation options. JavaScript opens and closes it.
+    -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Sidebar header containing logo and close button -->
+        <div class="sidebar-header">
+
+            <div class="sidebar-logo">
+                Anime-Shenron
+            </div>
+
+            <!-- Closes the sidebar -->
+            <button class="close-button" id="closeButton" type="button" aria-label="Close menu">
+                ×
+            </button>
+
+        </div>
+
+        <!-- Visual divider below sidebar header -->
+        <hr class="sidebar-divider">
+
+        <!-- Sidebar navigation options -->
+        <ul>
+            <li><button>Home</button></li>
+            <li><button>Trending</button></li>
+            <li><button>Schedule</button></li>
+            <li><button>History</button></li>
+            <li><button>My Library</button></li>
+            <li><button>Watchlist</button></li>
+        </ul>
+
+    </aside>
+
+    <!-- Dark background behind the sidebar when it is open -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+    <!-- ==================================================
+         3. PAGE NAVIGATION
+         ==================================================
+         Switches between the two main pages (pagenav.js prefetches the other one):
+         - Home
+         - Discover
+    -->
+    <div class="page-navigation" data-current="rating">
+
+        <!-- Home page -->
+        <a href="index.html" class="page-option" data-page="rating" aria-current="page">
+            <svg class="page-option-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="home-body" d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/></svg>
+            <span>Home</span>
+        </a>
+
+        <!-- Discover page -->
+        <a href="recommendation.html" class="page-option" data-page="recommendation">
+            <svg class="page-option-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Discover</span>
+        </a>
+
+        <!-- The line under the current tab. It slides from one tab to the other
+             when you switch pages (see "page transitions" in style.css). -->
+        <span class="page-tab-indicator" aria-hidden="true"></span>
+
+    </div>
+
+
+    <!-- ==================================================
+         4. HERO CAROUSEL
+         ==================================================
+         Displays featured anime.
+
+         The actual slides are created dynamically by
+         hero.js using anime data.
+    -->
+    <section class="hero-carousel">
+
+        <!-- Previous slide button -->
+        <button class="arrow left-arrow" aria-label="Previous slide">
+            &#10094;
+        </button>
+
+        <button class="arrow right-arrow" aria-label="Next slide">
+            &#10095;
+        </button>
+
+        <!--
+            Slide buttons (one per slide) and the little progress bar.
+            hero.js builds them.
+        -->
+        <div class="pagination"></div>
+
+    </section>
+
+
+
+    <!-- ==================================================
+         GENRE ROW
+         genres.js fills it with one link per genre. A genre opens the
+         recommendation page with that genre already applied.
+         ================================================== -->
+    <nav class="genre-strip" id="genreStrip" aria-label="Browse by genre"></nav>
+
+
+
+    <!-- ==================================================
+        5. ANIME ROWS
+        row.js creates the anime cards inside each row.
+        ================================================== -->
+    <section class="recommendations-section">
+
+        <!-- Because you liked ...: shown only when the user has liked or watched anime to base it on (because.js) -->
+        <div class="anime-section" id="becauseSection" hidden>
+            <h2 class="section-title" id="becauseTitle"></h2>
+
+            <div class="row-wrapper">
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll suggestions left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row" id="becauseRow" data-own-row></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll suggestions right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+        </div>
+
+        <!-- Discover: one section, five lists chosen with the buttons (discover.js).
+             Only the open list is fetched. The order must match animeSections in row.js. -->
+        <div class="anime-section discover-section" id="discoverSection">
+            <div class="discover-head">
+                <h2 class="section-title">Discover</h2>
+
+                <div class="discover-tabs" role="tablist" aria-label="Choose a list">
+                    <button class="discover-tab" type="button" role="tab" id="discoverTab0" aria-controls="discoverPanel0" aria-selected="true" data-discover="0">Underrated</button>
+                    <button class="discover-tab" type="button" role="tab" id="discoverTab1" aria-controls="discoverPanel1" aria-selected="false" data-discover="1">Seasonal</button>
+                    <button class="discover-tab" type="button" role="tab" id="discoverTab2" aria-controls="discoverPanel2" aria-selected="false" data-discover="2">Popular</button>
+                    <button class="discover-tab" type="button" role="tab" id="discoverTab3" aria-controls="discoverPanel3" aria-selected="false" data-discover="3">Fan Favorites</button>
+                    <button class="discover-tab" type="button" role="tab" id="discoverTab4" aria-controls="discoverPanel4" aria-selected="false" data-discover="4">Top Rated</button>
+                </div>
+            </div>
+
+            <div class="row-wrapper" role="tabpanel" id="discoverPanel0" aria-labelledby="discoverTab0">
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll Underrated Anime left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row"></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll Underrated Anime right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+
+            <div class="row-wrapper" role="tabpanel" id="discoverPanel1" aria-labelledby="discoverTab1" hidden>
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll Seasonal Anime left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row"></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll Seasonal Anime right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+
+            <div class="row-wrapper" role="tabpanel" id="discoverPanel2" aria-labelledby="discoverTab2" hidden>
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll Popular Anime left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row"></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll Popular Anime right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+
+            <div class="row-wrapper" role="tabpanel" id="discoverPanel3" aria-labelledby="discoverTab3" hidden>
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll Fan Favorites left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row"></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll Fan Favorites right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+
+            <div class="row-wrapper" role="tabpanel" id="discoverPanel4" aria-labelledby="discoverTab4" hidden>
+                <button
+                    class="row-arrow row-arrow-left"
+                    onclick="scrollAnimeRow(this, -1)"
+                    aria-label="Scroll Top Rated left"
+                    type="button"
+                >&#10094;</button>
+
+                <div class="anime-row"></div>
+
+                <button
+                    class="row-arrow row-arrow-right"
+                    onclick="scrollAnimeRow(this, 1)"
+                    aria-label="Scroll Top Rated right"
+                    type="button"
+                >&#10095;</button>
+            </div>
+        </div>
+
+    </section>
+
+
+<!-- ==================================================
+     7. JAVASCRIPT
+     Load shared behavior and API functions before row.js.
+     ================================================== -->
+<script src="js/app.js?v=20261119a"></script>
+<script src="js/utils.js?v=20261119a"></script>
+<script src="js/api.js?v=20261119a"></script>
+<script src="js/backend.js?v=20261225a"></script>
+<script src="js/library.js?v=20261119a"></script>
+<script src="js/hidden.js?v=20261119a"></script>
+<script src="js/likes.js?v=20261119a"></script>
+<script src="js/details.js?v=20261119a"></script>
+<script src="js/library-bridge.js?v=20261119a"></script>
+<script src="js/search.js?v=20261119a"></script>
+<script src="js/surprise.js?v=20261119a"></script>
+<script src="js/pagenav.js?v=20261119a"></script>
+<script src="js/sidebar.js?v=20261119a"></script>
+<script src="js/easy-sync.js?v=20261227b"></script>
+<script src="js/account.js?v=20261227a"></script>
+<script src="js/hero.js?v=20261119a"></script>
+<script src="js/genres.js?v=20261119a"></script>
+<script src="js/journey-data.js?v=20261119a"></script>
+<script src="js/journey-banner.js?v=20261119a"></script>
+<script src="js/underrated.js?v=20261119a"></script>
+<script src="js/discover.js?v=20261119a"></script>
+<script src="js/row.js?v=20261119a"></script>
+<script src="js/because.js?v=20261119a"></script>
+
+<script src="js/theme.js?v=20261119a"></script>
+<script src="js/scroll-hint.js?v=20261119a"></script>
+<script src="js/touch-cards.js?v=20261119a"></script>
+<script src="js/mobile-nav.js?v=20261119a"></script>
+<script src="js/footer.js?v=1"></script>
+</body>
+</html>

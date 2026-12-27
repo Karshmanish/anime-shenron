@@ -1,0 +1,181 @@
+/* ==================================================
+   SIDEBAR (slide-out menu)
+   ==================================================
+   app.js adds .open to .sidebar and .active to .sidebar-overlay.
+   sidebar.js fills the <ul> with <a> links.
+
+   Old problem fixed here: the old rule `.sidebar button { ... }` also hit the
+   close button, so `.close-button` needed !important on six properties.
+   Now the list links are targeted as `.sidebar-list a` / `.sidebar-list button`,
+   so the close button is never touched and no !important is needed.
+*/
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -250px;
+    z-index: var(--z-sidebar);
+
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+
+    background-color: var(--surface);
+    border-right: 1px solid var(--border);
+    color: var(--text);
+
+    transition: left 0.3s ease;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 15px 15px 20px;
+}
+
+.sidebar-logo {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.sidebar-divider {
+    height: 1px;
+    margin: 0 15px;
+    border: 0;
+    background: var(--border);
+}
+
+.close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background-color: var(--surface-raised);
+    color: var(--text);
+
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+}
+
+.close-button:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--text-faint);
+    color: var(--accent-strong);
+}
+
+/* The menu list. Works for both <a> links and <button> items. */
+.sidebar ul {
+    list-style: none;
+    margin: 15px 0 0;
+    padding: 0;
+}
+
+.sidebar li > a,
+.sidebar li > button {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+
+    border: 0;
+    background-color: transparent;
+    color: var(--text);
+
+    font-size: 16px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background-color var(--ease), color var(--ease);
+}
+
+.sidebar li > a:hover,
+.sidebar li > button:hover {
+    background-color: var(--surface-hover);
+}
+
+.sidebar li > a:focus-visible,
+.sidebar li > button:focus-visible {
+    outline-offset: -2px;
+}
+
+/* The page you are on */
+.sidebar li > a[aria-current="page"] {
+    background-color: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+    color: var(--accent);
+}
+
+/* Dark blurred background behind the sidebar */
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+
+    background-color: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ---------- Theme picker (built by js/theme.js) ---------- */
+.theme-picker { margin: 18px 14px 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+.theme-picker-title { margin: 0 6px 10px; font: 600 11px/1 var(--font-body); letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--text-faint); }
+.theme-option { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 6px; padding: 9px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent;
+    color: var(--text); text-align: left; cursor: pointer; transition: background-color var(--ease), border-color var(--ease); }
+.theme-option:hover { background: var(--surface-hover); }
+.theme-option[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.theme-swatch { flex: none; display: grid; grid-template-columns: 1.4fr 1fr 1fr; width: 48px; height: 30px;
+    overflow: hidden; border: 1px solid var(--border-strong); border-radius: 6px; }
+.theme-swatch i { display: block; }
+.theme-name { display: block; font: 600 14px/1.2 var(--font-body); }
+.theme-desc { display: block; margin-top: 2px; font: 400 11px/1.2 var(--font-body); color: var(--text-muted); }
+
+/* ---------- Collapsible group (My Library) ---------- */
+.sidebar li > .sidebar-group-toggle { display: flex; align-items: center; justify-content: space-between; }
+.sidebar-group-toggle::after {
+    content: "";
+    width: 8px; height: 8px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform var(--ease);
+    opacity: 0.7;
+}
+.sidebar-group.is-open > .sidebar-group-toggle::after { transform: rotate(-135deg) translateY(-2px); }
+.sidebar-group.has-current > .sidebar-group-toggle { color: var(--accent); }
+
+.sidebar .sidebar-sub {
+    position: relative; margin: 0; padding: 0; list-style: none;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+}
+.sidebar-group.is-open > .sidebar-sub { max-height: 260px; }
+/* the thin guide line down the left of the sub-list */
+.sidebar .sidebar-sub::before {
+    content: ""; position: absolute; left: 24px; top: 4px; bottom: 4px; width: 2px;
+    background: var(--border-strong); border-radius: 2px;
+}
+html[data-theme] .sidebar .sidebar-sub li > a { padding-top: 11px; padding-bottom: 11px; padding-left: 44px; }

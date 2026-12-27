@@ -1,0 +1,543 @@
+/* ==================================================
+   1. HERO CAROUSEL
+   ==================================================
+   The featured-anime carousel. Layout, as in the reference:
+     - content (facts, logo, synopsis, buttons) in the bottom left
+     - previous / next buttons in the top right
+     - slide pagination in the bottom right
+   Colors and spacing come from theme.css.
+*/
+
+.hero-carousel {
+    position: relative;
+
+    width: 100%;
+    height: 563px;
+
+    overflow: hidden;
+
+    background-color: var(--surface);
+    color: var(--text);
+}
+
+
+/* The pointer shows which way a click on that side turns the slide
+   (hero.js sets data-zone). The middle and the buttons keep the normal pointer. */
+.hero-carousel[data-zone="left"] {
+    cursor: w-resize;
+}
+
+.hero-carousel[data-zone="right"] {
+    cursor: e-resize;
+}
+
+
+/* Individual hero slide */
+.slide {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: flex-end;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 1s ease-in-out;
+    /* Dark at the bottom and on the left, where the text is. The picture itself
+       comes from hero.js (--hero-banner). */
+    background-image:
+        linear-gradient(0deg, rgba(8, 10, 18, 0.92) 0%, rgba(8, 10, 18, 0.45) 38%, rgba(8, 10, 18, 0) 72%),
+        linear-gradient(90deg, rgba(8, 10, 18, 0.85) 0%, rgba(8, 10, 18, 0.35) 45%, rgba(8, 10, 18, 0) 100%),
+        var(--hero-banner);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Currently visible slide */
+.slide.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+/* Everything written on a slide, in the bottom left corner */
+.slide-content {
+    width: 100%;
+    max-width: 700px;
+    padding: 0 var(--gutter) 76px;   /* same left margin as the navbar, genre row, titles and rows below */
+}
+
+
+/* Fades the bottom of the hero into the page so it flows into the first row */
+.hero-carousel::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: 160px;
+    background: linear-gradient(180deg, transparent, rgba(12, 13, 17, 0.85) 60%, var(--bg));
+    pointer-events: none;
+}
+
+/* A soft shade at the top: the arrows and dots stay readable on bright artwork */
+.hero-carousel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 110px;
+    background: linear-gradient(180deg, rgba(8, 10, 18, 0.55), transparent);
+    pointer-events: none;
+}
+
+
+/* ==================================================
+   2. FACTS, TITLE AND SYNOPSIS
+================================================== */
+
+/* Rating, format and year */
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    list-style: none;
+}
+
+.hero-meta li {
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: rgba(8, 10, 18, 0.62);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.hero-meta .hero-rating {
+    color: var(--accent);
+}
+
+
+/* The title: plain text until a logo is found */
+.hero-title {
+    margin-bottom: var(--space-3);
+    color: var(--text);
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+/* The anime's own logo, drawn in place of the text */
+.hero-title.has-logo {
+    display: block;
+    overflow: visible;
+}
+
+.hero-title.has-logo img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(440px, 100%);
+    max-height: 140px;
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.6));
+}
+
+
+/* Anime description */
+.slide-content p {
+    max-width: 58ch;
+    margin-bottom: var(--space-5);
+    color: rgba(243, 244, 247, 0.9);
+    font-size: 1rem;
+    line-height: 1.65;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+
+/* ==================================================
+   3. HERO ACTION BUTTONS
+================================================== */
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* Shared styling for hero buttons */
+.hero-buttons button {
+    position: relative;
+    z-index: 5;
+
+    height: 44px;
+    padding: 0 20px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s ease;
+}
+
+
+/* Trailer button (opens the trailer in a new tab) */
+.trailer-button {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background-color: rgba(0, 0, 0, 0.45);
+    color: var(--text);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.trailer-button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: #fff;
+}
+
+/* The play triangle, drawn with borders so it needs no image */
+.trailer-button::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-right: 8px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 9px solid currentColor;
+    vertical-align: middle;
+}
+
+
+/* Details button */
+.details-button {
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+}
+
+.details-button:hover {
+    border-color: var(--accent-hover);
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
+}
+
+.hero-buttons button:hover {
+    transform: translateY(-1px);
+}
+
+.hero-buttons button:active {
+    transform: translateY(0);
+}
+
+.hero-buttons button:focus-visible,
+.arrow:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* ==================================================
+   4. PREVIOUS / NEXT BUTTONS (top right, always visible)
+================================================== */
+
+.arrow {
+    position: absolute;
+    top: 20px;
+    z-index: 10;
+
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+
+    background: rgba(8, 10, 18, 0.7);
+    color: var(--text);
+    font-size: 16px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.arrow:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.right-arrow {
+    right: clamp(16px, 3vw, 28px);
+}
+
+.left-arrow {
+    right: calc(clamp(16px, 3vw, 28px) + 52px);
+}
+
+
+/* ==================================================
+   5. PAGINATION (bottom right)
+   ==================================================
+   Every dot is a button with a roomy tap area; only a slim bar is drawn.
+   The current one is longer and fills up while the slide is shown.
+*/
+
+.pagination {
+    position: absolute;
+    right: clamp(16px, 3vw, 28px);
+    /* index.html pulls the genre row up over the hero by --genre-overlap */
+    bottom: calc(var(--genre-overlap, 0px) + 14px);
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+
+    padding: 2px 6px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    background: rgba(8, 10, 18, 0.55);
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.indicator {
+    position: relative;
+
+    width: 26px;
+    height: 30px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    transition: width 0.3s ease;
+}
+
+.indicator::before,
+.indicator::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 5px;
+}
+
+/* The track */
+.indicator::before {
+    right: 3px;
+    background: rgba(255, 255, 255, 0.4);
+    transition: background-color 0.2s ease;
+}
+
+.indicator:hover::before {
+    background: rgba(255, 255, 255, 0.75);
+}
+
+.indicator.active {
+    width: 46px;
+}
+
+/* The fill, running for as long as the slide is shown */
+.indicator.active::after {
+    width: 0;
+    background: var(--accent);
+    animation: hero-progress var(--hero-delay, 10s) linear forwards;
+}
+
+@keyframes hero-progress {
+    to {
+        width: calc(100% - 6px);
+    }
+}
+
+.indicator:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .indicator.active::after {
+        width: calc(100% - 6px);
+        animation: none;
+    }
+}
+
+
+/* ==================================================
+   6. SMALL SCREENS
+================================================== */
+
+@media (max-width: 768px) {
+    .hero-carousel {
+        height: 420px;
+    }
+
+    .slide-content {
+        max-width: 100%;
+        padding: 0 var(--gutter) 58px;
+    }
+
+    .hero-meta li {
+        padding: 3px 8px;
+        font-size: 0.8125rem;
+    }
+
+    .hero-title {
+        font-size: 1.75rem;
+    }
+
+    .hero-title.has-logo img {
+        max-width: min(280px, 80%);
+        max-height: 84px;
+    }
+
+    .slide-content p {
+        margin-bottom: var(--space-4);
+        font-size: 0.9rem;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .hero-buttons button {
+        height: 42px;
+        padding: 0 16px;
+    }
+
+    .arrow {
+        top: 12px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .right-arrow {
+        right: 12px;
+    }
+
+    .left-arrow {
+        right: 60px;
+    }
+
+    .pagination {
+        right: 12px;
+        bottom: calc(var(--genre-overlap, 0px) + 8px);
+    }
+
+    .indicator {
+        width: 22px;
+        height: 32px;
+    }
+
+    .indicator.active {
+        width: 40px;
+    }
+}
+
+
+/* ==================================================
+   PHONES: NO PAGE DOTS
+   The dots bar is left out on phones so the picture stays clear. The slides
+   still change by themselves, with the arrows, and by tapping the sides
+   of the picture.
+================================================== */
+
+@media (max-width: 768px) {
+    .pagination {
+        display: none;
+    }
+}
+
+
+/* ==================================================
+   PHONES: THE HERO AS A ROUNDED CARD
+   Inset from the screen edges with rounded corners, and the two buttons share
+   the width equally, so they are easy to hit with a thumb.
+================================================== */
+
+@media (max-width: 505px) {
+    .hero-carousel {
+        width: auto;
+        margin: 10px 12px 0;
+        border-radius: 18px;
+    }
+
+    .hero-buttons {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .hero-buttons button {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0 10px;
+    }
+}
+
+/* ==================================================
+   PHONES: THE TALL COVER AS THE PICTURE
+   A wide banner squeezed into a phone-shaped hero shows only its middle (often
+   sky, with no face). The cover is tall, so the characters stay in view.
+   The fade is stronger at the bottom, where the text is, and there is no
+   fade from the left, because the text now spans the whole width.
+================================================== */
+
+@media (max-width: 505px) {
+    .slide {
+        background-image:
+            linear-gradient(0deg, rgba(8, 10, 18, 0.96) 0%, rgba(8, 10, 18, 0.7) 34%, rgba(8, 10, 18, 0) 68%),
+            var(--hero-poster, var(--hero-banner));
+        background-position: center 22%;
+    }
+}

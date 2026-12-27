@@ -1,0 +1,814 @@
+/* ==================================================
+   FILTER LAYOUT + EXTRA FILTERS
+   ==================================================
+   Load this after recommendation.css. It does two jobs:
+
+   1. Lays out ALL filters (old and new) in ONE grid that fits any
+      screen width: up to 5 columns, fewer as the window narrows,
+      with the same gap everywhere.
+   2. Styles the five new filters: Average Score slider, Season,
+      Source Material, Country of Origin and Sort By. They share the
+      classes that start with "sf-" and look like the older filters.
+*/
+
+:root {
+    /* The old filters use plain sans-serif. To use the site font
+       instead, change this to: var(--font-body) */
+    --filter-font: sans-serif;
+
+    --filter-gap-x: 16px;
+    --filter-gap-y: 16px;
+
+    /* Compact sizes for every filter box (see section 9) */
+    --filter-box-height: 38px;
+    --filter-font-size: 13px;
+    --filter-chip-font-size: 11px;
+}
+
+
+/* ==================================================
+   1. ONE GRID FOR EVERYTHING
+================================================== */
+
+/*
+ * The old CSS gave every filter a 32px top margin on top of the grid's
+ * own gap, so rows ended up about 48px apart and the spacing got worse
+ * as the window narrowed. Here the page is one grid, the filter rows
+ * "dissolve" into it (display: contents), and the gap below is the only
+ * spacing. Columns: as many as fit, but never fewer than 200px wide and
+ * never more than 5.
+ */
+.recommendation-controls {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(max(200px, calc((100% - 4 * var(--filter-gap-x)) / 5 - 1px)), 1fr)
+    );
+    gap: var(--filter-gap-y) var(--filter-gap-x);
+    align-items: start;
+}
+
+.recommendation-controls > h1,
+.recommendation-controls > .recommendation-subtitle {
+    grid-column: 1 / -1;
+}
+
+.recommendation-controls > h1 {
+    margin-bottom: 8px;
+}
+
+.recommendation-controls .filter-container {
+    display: contents;
+}
+
+/* The extra row is hidden until Expand is pressed */
+.recommendation-controls .filter-container-extra[hidden] {
+    display: none;
+}
+
+.recommendation-controls .filter-group {
+    min-width: 0;
+    margin-top: 0;
+}
+
+/* The extra filters fade in one by one when Expand is pressed */
+.filter-container-extra:not([hidden]) > .filter-group {
+    animation: extra-filters-in 0.25s ease;
+}
+
+@keyframes extra-filters-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Apply / Reset / Expand now sits in the grid like a filter, and its
+   labels line up with the filter headings above the boxes */
+.recommendation-controls .filter-actions-wrapper {
+    width: 100%;
+    margin-top: 0;
+    gap: 10px;
+}
+
+.recommendation-controls .action-labels {
+    line-height: 24px;
+}
+
+@media (max-width: 600px) {
+    /* Phones: two filters side by side (the 200px minimum above would only fit
+       one), closer together, with a smaller heading. */
+    .recommendation-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 10px;
+        padding: 20px 16px;
+    }
+
+    .recommendation-controls > h1 {
+        font-size: 1.5rem;
+    }
+
+    .recommendation-controls .filter-group {
+        margin-top: 0;
+    }
+
+    .recommendation-controls .filter-group h2 {
+        margin-bottom: 6px;
+        font-size: 0.875rem;
+    }
+}
+
+
+/* ==================================================
+   2. CHEVRON ARROWS FOR ALL TEN FILTERS
+   The old filters print a text triangle; this swaps it for a
+   chevron that turns over when the menu is open.
+================================================== */
+
+.genre-arrow,
+.tag-arrow,
+.year-arrow,
+.status-arrow,
+.format-arrow,
+.sf-arrow {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 3px 2px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    font-size: 0;                 /* hides the old text triangle */
+    transform: rotate(45deg);
+    transition: transform 0.2s ease, margin 0.2s ease;
+}
+
+.genre-selector-button.genre-active .genre-arrow,
+.tag-selector-button.tag-active .tag-arrow,
+.year-selector-button.year-active .year-arrow,
+.status-selector-button.status-active .status-arrow,
+.format-selector-button.format-active .format-arrow,
+.sf-button.sf-active .sf-arrow {
+    margin: 3px 4px 0 2px;
+    transform: rotate(225deg);
+}
+
+
+/* ==================================================
+   3. SELECTOR BOX (new dropdown filters)
+================================================== */
+
+.sf-selector {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.sf-button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    cursor: text;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sf-button:hover {
+    border-color: var(--text-faint);
+}
+
+.sf-button.sf-active {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(201, 106, 10, 0.2);
+}
+
+.sf-selected {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    gap: 6px;
+}
+
+.sf-input {
+    flex: 1 1 100px;
+    min-width: 80px;
+    width: auto;
+    padding: 4px 0;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--filter-font);
+    font-size: 14px;
+}
+
+.sf-input::placeholder {
+    color: var(--text-faint);
+}
+
+.sf-clear {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    color: var(--text-muted);
+    background-color: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    font-family: var(--filter-font);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    appearance: none;
+}
+
+.sf-clear:hover {
+    color: var(--text);
+}
+
+
+/* ==================================================
+   4. DROPDOWN MENU (new dropdown filters)
+================================================== */
+
+.sf-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 5px;
+    background-color: var(--surface-hover);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sf-menu.show {
+    display: block;
+}
+
+.sf-option {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    text-align: left;
+    font-family: var(--filter-font);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.sf-option:hover,
+.sf-option.is-active {
+    color: var(--text);
+    background-color: var(--surface-hover);
+}
+
+/* Hide options that do not match what was typed */
+.sf-option[hidden] {
+    display: none !important;
+}
+
+.sf-empty {
+    padding: 10px;
+    color: var(--text-faint);
+    font-family: var(--filter-font);
+    font-size: 14px;
+}
+
+.sf-empty[hidden] {
+    display: none;
+}
+
+/* Same thin grey scrollbar as the other filter menus */
+.sf-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sf-menu::-webkit-scrollbar-thumb {
+    background-color: var(--text-faint);
+    border-radius: 10px;
+}
+
+.sf-menu::-webkit-scrollbar-track {
+    background-color: var(--surface-hover);
+}
+
+
+/* ==================================================
+   5. AVERAGE SCORE: TWO-HANDLE SLIDER
+================================================== */
+
+.sf-range {
+    --lo: 0;      /* handle positions, 0 to 100 (set by filters-extra.js) */
+    --hi: 100;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 46px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sf-range:hover {
+    border-color: var(--text-faint);
+}
+
+.sf-range:focus-within {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(201, 106, 10, 0.2);
+}
+
+.sf-range-track {
+    position: relative;
+    height: 14px;
+}
+
+/* Grey line behind everything */
+.sf-range-track::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: var(--surface-hover);
+}
+
+/* Orange part between the two handles. The 7px offsets keep it
+   under the handle centers (a handle is 14px wide). */
+.sf-range-fill {
+    position: absolute;
+    top: 50%;
+    right: calc(7px + (100% - 14px) * (100 - var(--hi)) / 100);
+    left: calc(7px + (100% - 14px) * var(--lo) / 100);
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: var(--accent-strong);
+}
+
+/* Both range inputs sit on top of each other; only their handles
+   take the mouse, so either one can be dragged. */
+.sf-range-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 14px;
+    margin: 0;
+    background: transparent;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.sf-range-input::-webkit-slider-runnable-track {
+    height: 14px;
+    background: transparent;
+}
+
+.sf-range-input::-moz-range-track {
+    height: 14px;
+    background: transparent;
+}
+
+.sf-range-input::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 0 0 2px var(--surface-raised);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-appearance: none;
+}
+
+.sf-range-input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 0 0 2px var(--surface-raised);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.sf-range-input:focus {
+    outline: none;
+}
+
+.sf-range-input:focus-visible::-webkit-slider-thumb {
+    background: var(--accent-hover);
+}
+
+.sf-range-input:focus-visible::-moz-range-thumb {
+    background: var(--accent-hover);
+}
+
+.sf-range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-family: var(--filter-font);
+    font-size: 12px;
+    line-height: 14px;
+}
+
+.sf-range-labels strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* ==================================================
+   6. EXPAND BUTTON (arrow turns, badge counts hidden filters)
+================================================== */
+
+#expandFilters {
+    position: relative;
+}
+
+#expandFilters svg {
+    transition: transform 0.2s ease;
+}
+
+#expandFilters.is-expanded svg {
+    transform: rotate(180deg);
+}
+
+/* Small orange number: how many extra filters are set while collapsed */
+.action-badge {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent-strong);
+    color: var(--text);
+    font-family: var(--filter-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.action-badge[hidden] {
+    display: none;
+}
+
+/* ==================================================
+   7. EPISODES: MIN / MAX BOXES + PRESET ARROW
+   One box holds two number fields. The arrow opens the
+   presets (.sf-menu / .sf-option, styled above).
+================================================== */
+
+.sf-episodes {
+    flex-wrap: nowrap;
+    gap: 6px;
+    cursor: default;
+}
+
+.sf-episodes:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.sf-number {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    padding: 4px 0;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--filter-font);
+    font-size: 14px;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+/* The little up/down buttons would eat the little space there is */
+.sf-number::-webkit-outer-spin-button,
+.sf-number::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.sf-number::placeholder {
+    color: var(--text-faint);
+}
+
+.sf-number-to {
+    flex: none;
+    color: var(--text-muted);
+    font-family: var(--filter-font);
+    font-size: 14px;
+}
+
+.sf-toggle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sf-toggle:hover {
+    background: var(--surface-hover);
+}
+
+/* The preset that matches the boxes */
+.sf-option[aria-selected="true"] {
+    color: var(--accent);
+}
+
+@media (max-width: 700px) {
+    /* 16px stops iPhones from zooming into the box */
+    .sf-number {
+        font-size: 16px;
+    }
+
+    .sf-toggle {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+
+/* ==================================================
+   8. EXCLUDE: RED CHIPS FOR THE GENRES AND TAGS TO HIDE
+   One box, many choices. It reuses the box, input and menu styles
+   above; only the chips and the small "Genre" / "Tag" labels are new.
+================================================== */
+
+.sf-multi .sf-selected {
+    flex-wrap: wrap;
+}
+
+.sf-multi .sf-input {
+    flex: 1 1 40px;
+    min-width: 40px;
+}
+
+/* With chips in the box, the chips say it all; no placeholder beside them */
+.sf-multi .sf-selected:has(.sf-chip) .sf-input::placeholder {
+    color: transparent;
+}
+
+.sf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid rgba(255, 138, 128, 0.45);
+    border-radius: 6px;
+    background: rgba(255, 138, 128, 0.12);
+    color: var(--danger);
+    font-family: var(--filter-font);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.sf-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sf-chip-remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sf-chip-remove:hover {
+    background: rgba(255, 138, 128, 0.28);
+    color: var(--text);
+}
+
+.sf-multi .sf-option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sf-option-kind {
+    flex: none;
+    color: var(--text-faint);
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   9. COMPACT SIZES FOR ALL FILTERS
+   ==================================================
+   One set of sizes for the old filters (Genre, Tags, Year, Status,
+   Format) and the new ones, so a box with nothing chosen is slim and a
+   box with many chips stays small. The numbers are the variables at the
+   top of this file:
+     --filter-box-height     height of an empty box
+     --filter-font-size      text in the boxes and menus
+     --filter-chip-font-size text in the chips
+   This section has to stay last: it overrides recommendation.css.
+*/
+
+/* Heading to box, and the same spacing under the Apply / Reset labels */
+.filter-group h2 {
+    margin-bottom: 8px;
+}
+
+.recommendation-controls .filter-actions-wrapper {
+    gap: 8px;
+}
+
+.action-labels span {
+    font-size: 12px;
+}
+
+.action-box {
+    height: var(--filter-box-height);
+}
+
+.action-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* The boxes */
+.genre-selector-button,
+.tag-selector-button,
+.year-selector-button,
+.status-selector-button,
+.format-selector-button,
+.sf-button {
+    min-height: var(--filter-box-height);
+    padding: 4px 10px;
+    gap: 6px;
+}
+
+.sf-range {
+    height: 40px;
+    padding: 5px 12px;
+}
+
+/* The text you type or read in a box */
+.genre-input,
+.tag-input,
+.year-input,
+.status-input,
+.format-input,
+.sf-input,
+.sf-number {
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: var(--filter-font-size);
+}
+
+/* The two boxes that hold chips: the typing space shares the row with
+   the chips instead of taking a row of its own */
+.genre-input,
+.tag-input {
+    flex: 1 1 70px;
+    width: auto;
+    min-width: 70px;
+}
+
+.selected-genres,
+.selected-tags {
+    gap: 4px;
+}
+
+/* Once chips are chosen, the box says so with the chips themselves, so the
+   placeholder ("Selected Genres...") is not squeezed in beside them */
+.selected-genres:has(.genre-tag) .genre-input::placeholder,
+.selected-tags:has(.tag-chip) .tag-input::placeholder {
+    color: transparent;
+}
+
+/* The chips */
+.genre-tag,
+.tag-chip,
+.year-chip,
+.status-chip,
+.format-chip,
+.sf-chip {
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: var(--filter-chip-font-size);
+    line-height: 16px;
+}
+
+.genre-tag-remove,
+.tag-chip-remove,
+.year-chip-remove,
+.status-chip-remove,
+.format-chip-remove {
+    font-size: 13px;
+}
+
+.sf-chip {
+    padding-right: 3px;
+}
+
+.sf-chip-remove {
+    width: 14px;
+    height: 14px;
+    font-size: 13px;
+}
+
+/* The "x" that clears a whole box */
+.clear-genres,
+.clear-tags,
+.clear-years,
+.clear-status,
+.clear-format,
+.sf-clear {
+    font-size: 17px;
+}
+
+.sf-toggle {
+    width: 26px;
+    height: 26px;
+}
+
+/* The lists that open under the boxes */
+.genre-menu button,
+.tag-menu button,
+.year-menu button,
+.status-menu button,
+.format-menu button,
+.sf-option {
+    padding: 7px 10px;
+    font-size: var(--filter-font-size);
+}
+
+.sf-option-kind {
+    font-size: 11px;
+}
+
+@media (max-width: 700px) {
+    /* 16px stops iPhones from zooming into the box */
+    .sf-number {
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,1369 @@
+/* ==================================================
+   1. RECOMMENDATION PAGE
+   ==================================================
+   Styles specific to the Recommendation page.
+*/
+.recommendation-controls {
+    padding: var(--space-5) var(--gutter);
+
+    background-color: var(--surface);
+    color: var(--text);
+
+    font-family: var(--font-body);
+}
+
+.recommendation-controls h1 {
+    margin: 0;
+
+    font-size: 2rem;
+}
+
+.recommendation-subtitle {
+    margin: 8px 0 0 0;
+
+    color: var(--text-muted);
+
+    font-size: 0.95rem;
+}
+
+
+/* ==================================================
+   2. GENRE FILTER
+   ==================================================
+   Controls the genre selection area used to filter
+   anime recommendations.
+*/
+
+.filter-group {
+    margin-top: var(--space-4);
+}
+
+.filter-group h2 {
+    margin: 0 0 10px 0;
+
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+
+/* ==================================================
+   3. GENRE SELECTOR
+   ==================================================
+   Main container for the custom genre dropdown.
+*/
+
+.genre-selector {
+    position: relative;
+    width: 320px;
+    max-width: 100%;
+}
+
+.genre-selector-button {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+
+    background-color: var(--surface-raised);
+    color: var(--text);
+
+    cursor: pointer;
+
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease;
+                
+}
+
+
+/* ==================================================
+   4. SELECTED GENRES
+   ==================================================
+   Displays selected genres as removable tags.
+*/
+
+.selected-genres {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.placeholder-text {
+    color: var(--text-faint);
+}
+
+.genre-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 8px;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+
+    background-color: var(--surface-hover);
+    color: var(--text);
+
+    font-size: 0.8rem;
+    white-space: nowrap;
+
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.genre-tag:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-deep);
+}
+
+
+/* Remove button inside each selected genre tag */
+.genre-tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--text-muted);
+
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1;
+
+    cursor: pointer;
+
+
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.genre-tag-remove:hover {
+    background: transparent;
+    color: var(--accent-hover);
+    transform: scale(1.15);
+}
+
+
+/* ==================================================
+   5. CLEAR ALL GENRES BUTTON
+   ================================================== */
+
+.clear-genres {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--text-faint);
+
+    font-family: var(--font-body);
+    font-size: 19px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.clear-genres:hover {
+    background: transparent;
+    color: var(--accent-hover);
+}
+
+
+/* ==================================================
+   6. GENRE DROPDOWN ARROW
+   ================================================== */
+
+.genre-arrow {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    font-size: 11px;
+}
+
+/* ==================================================
+   7. GENRE DROPDOWN MENU
+   ==================================================
+   Contains all available genres.
+*/
+
+.genre-menu {
+    display: none;
+
+    position: absolute;
+
+    box-sizing: border-box;
+
+    top: calc(100% + 5px);
+    left: 0;
+
+    width: 100%;
+    max-height: 220px;
+
+    overflow-y: auto;
+
+    padding: 5px;
+
+    background-color: var(--surface-raised);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+
+    z-index: 100;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-hover) var(--surface-raised);
+}
+
+.genre-menu.show {
+    display: block;
+}
+
+.genre-menu button {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    padding: 9px 10px;
+    margin: 0;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--text);
+
+    text-align: left;
+
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: normal;
+    line-height: normal;
+
+    cursor: pointer;
+}
+
+.genre-menu button:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+}
+
+
+/* Smooth transition for the genre box */
+.genre-selector-button {
+    transition:
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Highlight when the genre dropdown is open */
+.genre-selector:focus-within .genre-selector-button,
+.genre-selector-button:focus {
+    border-color: var(--accent-deep);
+    box-shadow: 0 0 0 2px rgba(170, 86, 9, 0.18);
+}
+
+/* Stronger highlight while the dropdown is open */
+.genre-selector:has(.genre-menu.show) .genre-selector-button {
+    border-color: var(--accent-strong);
+    box-shadow:
+        0 0 0 1px rgba(201, 106, 10, 0.3),
+        0 0 12px rgba(201, 106, 10, 0.15);
+}
+
+/* Give the dropdown a smooth entrance */
+.genre-menu {
+    transform: translateY(-5px);
+    opacity: 0;
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+}
+
+.genre-menu.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Genre selector active glow */
+.genre-selector .genre-selector-button {
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+/* Orange border while the dropdown is open */
+.genre-selector:has(.genre-menu.show) .genre-selector-button {
+    border-color: var(--accent-strong);
+    box-shadow:
+        0 0 0 1px rgba(201, 106, 10, 0.35),
+        0 0 12px rgba(201, 106, 10, 0.2);
+}
+
+/* Keyboard focus */
+.genre-selector .genre-selector-button:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+}
+.genre-input {
+    flex: 1;
+    min-width: 90px;
+    width: 100px;
+    padding: 5px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.genre-input::placeholder {
+    color: var(--text-faint);
+}
+
+.genre-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Chrome, Edge, and Safari */
+.genre-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.genre-menu::-webkit-scrollbar-track {
+    background: var(--surface-raised);
+    border-radius: 6px;
+}
+
+.genre-menu::-webkit-scrollbar-thumb {
+    background-color: var(--surface-hover);
+    border-radius: 6px;
+    border: 2px solid var(--surface-raised);
+}
+
+.genre-menu::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-faint);
+}
+
+/* =========================================
+   GENRE SELECTOR: HOVER EFFECT
+   Shows a subtle border when hovering.
+========================================= */
+
+.genre-selector-button:hover {
+    border-color: var(--text-faint);
+}
+
+/* Tags selector */
+.tag-selector {
+    position: relative;
+    width: 320px;
+    max-width: 100%;
+}
+
+.tag-selector-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--text);
+    cursor: text;
+    transition: border-color 0.25s ease,
+                box-shadow 0.25s ease,
+                background-color 0.25s ease;
+}
+
+.tag-selector-button:hover {
+    border-color: var(--text-faint);
+}
+
+.tag-selector-button.tag-active {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 1px rgba(201, 106, 10, 0.35),
+                0 0 12px rgba(201, 106, 10, 0.2);
+    background: var(--accent-soft);
+}
+
+.selected-tags {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tag-input {
+    flex: 1;
+    min-width: 90px;
+    width: 100px;
+    padding: 5px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+}
+
+.tag-input::placeholder {
+    color: var(--text-faint);
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface-hover);
+    color: var(--text);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.tag-chip-remove {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.tag-chip-remove:hover {
+    color: var(--accent-hover);
+    background: transparent;
+}
+
+.clear-tags {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.clear-tags:hover {
+    color: var(--text);
+    background: transparent;
+}
+
+.tag-arrow {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    font-size: 11px;
+}
+
+.tag-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 5px;
+    background: var(--surface-raised);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    z-index: 100;
+}
+
+.tag-menu.show {
+    display: block;
+}
+
+.tag-menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.tag-menu button:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.tag-menu {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-hover) var(--surface-raised);
+}
+
+.tag-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tag-menu::-webkit-scrollbar-track {
+    background: var(--surface-raised);
+}
+
+.tag-menu::-webkit-scrollbar-thumb {
+    background: var(--surface-hover);
+    border: 2px solid var(--surface-raised);
+    border-radius: 6px;
+}
+
+.tag-menu::-webkit-scrollbar-thumb:hover {
+    background: var(--text-faint);
+}
+
+/* Make selected or non-matching tags actually disappear */
+.tag-menu button[hidden] {
+    display: none !important;
+}
+
+
+/* Match the Genre selector's typography */
+.tag-selector-button,
+.tag-menu {
+    font-family: var(--font-body);
+}
+
+.tag-input {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: normal;
+}
+
+.tag-menu button {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: normal;
+    line-height: normal;
+}
+
+/* ==================================================
+   YEAR SELECTOR: MAIN CONTAINER
+   ================================================== */
+
+.year-selector {
+    position: relative;
+    width: 320px;
+    max-width: 100%;
+}
+
+/* ==================================================
+   YEAR SELECTOR: INPUT BUTTON
+   ================================================== */
+
+.year-selector-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--text);
+    cursor: text;
+    font-family: var(--font-body);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+}
+
+/* Subtle border on hover. */
+.year-selector-button:hover {
+    border-color: var(--text-faint);
+}
+
+/* Orange glow while Year is open. */
+.year-selector-button.year-active {
+    border-color: var(--accent-strong);
+    box-shadow:
+        0 0 0 1px rgba(201, 106, 10, 0.35),
+        0 0 12px rgba(201, 106, 10, 0.2);
+    background: var(--accent-soft);
+}
+
+/* ==================================================
+   YEAR SELECTOR: SELECTED YEAR CHIP AND INPUT
+   ================================================== */
+
+.selected-years {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.year-input {
+    flex: 1;
+    min-width: 70px;
+    width: 100px;
+    padding: 5px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: normal;
+}
+
+.year-input::placeholder {
+    color: var(--text-faint);
+}
+
+/* The single selected year. */
+.year-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface-hover);
+    color: var(--text);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.year-chip-remove {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.year-chip-remove:hover {
+    color: var(--accent-hover);
+    background: transparent;
+}
+
+/* Clear selection button. */
+.clear-years {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.clear-years:hover {
+    color: var(--text);
+    background: transparent;
+}
+
+/* Dropdown arrow. */
+.year-arrow {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    font-size: 11px;
+}
+
+/* ==================================================
+   YEAR SELECTOR: DROPDOWN MENU
+   ================================================== */
+
+.year-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 5px;
+    background: var(--surface-raised);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    z-index: 100;
+}
+
+.year-menu.show {
+    display: block;
+}
+
+.year-menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: normal;
+    line-height: normal;
+    cursor: pointer;
+}
+
+.year-menu button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Keep filtered options hidden. */
+.year-menu button[hidden] {
+    display: none !important;
+}
+
+/* Match the scrollbar style of the other selectors. */
+.year-menu {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-hover) var(--surface-raised);
+}
+
+.year-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.year-menu::-webkit-scrollbar-track {
+    background: var(--surface-raised);
+}
+
+.year-menu::-webkit-scrollbar-thumb {
+    background: var(--surface-hover);
+    border: 2px solid var(--surface-raised);
+    border-radius: 6px;
+}
+
+.year-menu::-webkit-scrollbar-thumb:hover {
+    background: var(--text-faint);
+}
+/* =========================================
+   31. STATUS SELECTOR
+========================================= */
+
+.status-selector {
+    position: relative;
+    width: 320px;
+}
+
+/* Main selector button */
+.status-selector-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+
+    cursor: text;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Hover effect */
+.status-selector-button:hover {
+    border-color: var(--text-faint);
+}
+
+/* Active effect */
+.status-selector-button.status-active {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(201, 106, 10, 0.2);
+}
+
+/* Selected status container */
+.selected-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+}
+
+/* Search input */
+.status-input {
+    flex: 1;
+    min-width: 100px;
+    width: 100%;
+    padding: 4px 0;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+
+    font-family: var(--font-body);
+    font-size: 14px;
+}
+
+.status-input::placeholder {
+    color: var(--text-faint);
+}
+
+/* Selected status chip */
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 9px;
+
+    color: var(--text);
+    background-color: var(--surface-hover);
+    border: 1px solid var(--text-faint);
+    border-radius: 5px;
+
+    font-family: var(--font-body);
+    font-size: 13px;
+}
+
+/* Remove selected status */
+.status-chip-remove {
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.status-chip-remove:hover {
+    color: var(--danger);
+}
+
+/* Clear button */
+
+.clear-status {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    color: var(--text-muted);
+    background-color: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    appearance: none;
+}
+
+.clear-status:hover {
+    color: var(--text);
+    background-color: transparent;
+}
+
+
+/* Dropdown arrow */
+.status-arrow {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.status-selector-button.status-active .status-arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.status-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 100;
+
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 5px;
+
+    background-color: var(--surface-hover);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.status-menu.show {
+    display: block;
+}
+
+/* Dropdown options */
+.status-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.status-menu button:hover {
+    color: var(--text);
+    background-color: var(--surface-hover);
+}
+
+/* Hide options that don't match the search */
+.status-menu button[hidden] {
+    display: none !important;
+}
+
+/* Dropdown scrollbar */
+.status-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.status-menu::-webkit-scrollbar-thumb {
+    background-color: var(--text-faint);
+    border-radius: 10px;
+}
+
+.status-menu::-webkit-scrollbar-track {
+    background-color: var(--surface-hover);
+}
+
+/* =========================================
+   32. FORMAT SELECTOR
+========================================= */
+
+.format-selector {
+    position: relative;
+    width: 320px;
+}
+
+/* Main selector button */
+.format-selector-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+
+    cursor: text;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Hover effect */
+.format-selector-button:hover {
+    border-color: var(--text-faint);
+}
+
+/* Active effect */
+.format-selector-button.format-active {
+    border-color: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(201, 106, 10, 0.2);
+}
+
+/* Selected format container */
+.selected-format {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+}
+
+/* Search input */
+.format-input {
+    flex: 1;
+    min-width: 100px;
+    width: 100%;
+    padding: 4px 0;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+
+    font-family: var(--font-body);
+    font-size: 14px;
+}
+
+.format-input::placeholder {
+    color: var(--text-faint);
+}
+
+/* Selected format chip */
+.format-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 9px;
+
+    color: var(--text);
+    background-color: var(--surface-hover);
+    border: 1px solid var(--text-faint);
+    border-radius: 5px;
+
+    font-family: var(--font-body);
+    font-size: 13px;
+}
+
+/* Remove selected format */
+.format-chip-remove {
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.format-chip-remove:hover {
+    color: var(--danger);
+}
+
+/* Clear button */
+
+.clear-format {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    color: var(--text-muted);
+    background-color: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    appearance: none;
+}
+
+.clear-format:hover {
+    color: var(--text);
+    background-color: transparent;
+}
+
+
+/* Dropdown arrow */
+.format-arrow {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.format-selector-button.format-active .format-arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.format-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 100;
+
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 5px;
+
+    background-color: var(--surface-hover);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.format-menu.show {
+    display: block;
+}
+
+/* Dropdown options */
+.format-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+
+    color: var(--text);
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.format-selector-button {
+    flex-wrap: wrap;
+    height: auto;
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    height: auto;
+}
+
+.selected-format {
+    flex-wrap: wrap;
+    min-width: 0;
+    display: flex;
+    min-width: 0;
+    gap: 6px;
+    flex: 1 1 0;
+}
+
+
+.format-input {
+    flex: 1 1 100px;
+    min-width: 80px;
+    width: auto;
+}
+
+.format-menu button:hover {
+    color: var(--text);
+    background-color: var(--surface-hover);
+}
+
+/* Hide options that don't match the search */
+.format-menu button[hidden] {
+    display: none !important;
+}
+
+/* Dropdown scrollbar */
+.format-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.format-menu::-webkit-scrollbar-thumb {
+    background-color: var(--text-faint);
+    border-radius: 10px;
+}
+
+.format-menu::-webkit-scrollbar-track {
+    background-color: var(--surface-hover);
+}
+
+/* =========================================
+   RECOMMENDATION FILTERS: SINGLE ROW
+========================================= */
+
+.filter-container {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+}
+
+/* Each filter occupies one column */
+.filter-container > .filter-group {
+    min-width: 0;
+    width: 100%;
+}
+
+/* Keep all filter headings aligned */
+.filter-container > .filter-group > h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+/* Make each selector fill its column */
+.genre-selector,
+.tag-selector,
+.year-selector,
+.status-selector,
+.format-selector {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Make the selector boxes fit their columns */
+.genre-selector-button,
+.tag-selector-button,
+.year-selector-button,
+.status-selector-button,
+.format-selector-button {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Allow selected chips to wrap without expanding the column */
+.selected-genres,
+.selected-tags,
+.selected-years,
+.selected-status,
+.selected-format {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Responsive layout for narrower screens */
+@media (max-width: 1000px) {
+    .filter-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .filter-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}/* =========================================
+   43. FILTER ACTIONS (APPLY / RESET / EXPAND)
+   ========================================= */
+.filter-actions-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Spacing between the text and the box */
+    
+    /* Exactly half the width of the 320px filters */
+    width: 160px; 
+    margin-top: 16px;
+}
+
+/* Align the text labels above the icons */
+.action-labels {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.action-labels span {
+    flex: 1;
+    text-align: center;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px; /* Slightly smaller to fit the tight width */
+}
+
+/* The dark segmented container */
+.action-box {
+    display: flex;
+    width: 100%;
+    
+    /* Exact same height as your other filter buttons */
+    height: 46px; 
+    
+    background-color: var(--surface-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    overflow: hidden; /* Ensures the borders hug the buttons */
+}
+
+.action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    background: transparent;
+    color: var(--text);
+    border: none;
+    border-right: 1px solid var(--border-strong); /* Vertical dividers */
+    
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Remove the border from the very last button inside the box */
+.action-btn:last-child {
+    border-right: none;
+}
+
+.action-btn:hover {
+    background-color: var(--surface-hover);
+    color: var(--accent-strong);
+}
+
+.action-btn svg {
+    width: 20px;
+    height: 20px;
+}
+.genre-menu button[hidden] {
+    display: none !important;
+}

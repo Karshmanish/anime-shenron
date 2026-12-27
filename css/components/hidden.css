@@ -1,0 +1,162 @@
+/* ==================================================
+   ANIME-SHENRON "NOT INTERESTED"
+   ==================================================
+   The x on anime cards, the message with Undo, and the button in the
+   details dialog (all built by hidden.js and row.js).
+   Colors and spacing come from theme.css.
+*/
+
+/* A hidden anime's cards stay in the page so Undo can bring them back */
+.anime-card[hidden],
+.results-grid > li[hidden] {
+    display: none;
+}
+
+/* The thumbs-up and thumbs-down in the corner of a card. They show when
+   the card is pointed at or focused (always on touch screens, which have no
+   pointing). A liked anime keeps its thumbs-up showing. */
+.anime-feedback {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 4;
+    display: flex;
+    gap: 6px;
+}
+
+.anime-like,
+.anime-hide {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(12, 13, 17, 0.78);
+    color: var(--text);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.anime-card:hover .anime-like,
+.anime-card:hover .anime-hide,
+.anime-card:focus-within .anime-like,
+.anime-card:focus-within .anime-hide,
+.anime-like:focus-visible,
+.anime-hide:focus-visible,
+.anime-like[aria-pressed="true"] {
+    opacity: 1;
+}
+
+.anime-like:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.anime-like[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.anime-like[aria-pressed="true"] svg {
+    fill: currentColor;
+}
+
+.anime-hide:hover {
+    background: var(--danger);
+    color: var(--bg);
+}
+
+.anime-like svg,
+.anime-hide svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (hover: none) {
+    .anime-like,
+    .anime-hide {
+        opacity: 0.85;
+    }
+}
+
+/* Lists the user keeps on purpose (library, history, watchlist, the hidden
+   list itself) never offer the x; neither does the History picker */
+.no-hide .anime-feedback,
+.results-grid.is-selecting .anime-feedback {
+    display: none;
+}
+
+
+/* The message with Undo */
+.hidden-toast {
+    position: fixed;
+    bottom: var(--space-5);
+    left: 50%;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: min(480px, calc(100vw - 32px));
+    padding: 10px 12px 10px var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    font-size: 0.875rem;
+    transform: translateX(-50%);
+    animation: hidden-toast-in 0.2s ease;
+}
+
+.hidden-toast-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hidden-toast-undo {
+    flex: none;
+    height: 30px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hidden-toast-undo:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+@keyframes hidden-toast-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+
+/* The "Like" and "Not interested" buttons next to "Add to list" in the dialog */
+.ad-like-button[aria-pressed="true"],
+.ad-hide-button[aria-pressed="true"] {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}

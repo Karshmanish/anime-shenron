@@ -1,0 +1,153 @@
+/* THEME: neon  (only active when <html data-theme="neon">)
+
+   "Neon Night": a Tokyo street at night, not frosted glass.
+   - Flat, dark, slightly blue surfaces. No gradient blobs, no blur.
+   - Light comes from thin "tubes": 1px outlines and lines that glow, like a sign.
+     Glow is used only on thin lines and small details, never on big boxes.
+   - Two tube colours: hot pink (the main one, "on") and cyan (small highlights).
+     They are never blended into a gradient.
+   - Neon lettering (Tilt Neon) for the logo and section titles only.
+   - Small rounded corners (like a sign's metal frame), no pills.
+   - Hover = the tube switches on. Nothing lifts or scales.
+*/
+
+html[data-theme="neon"] body { background-color: var(--bg); }
+
+/* ---- Lettering ---- */
+html[data-theme="neon"] h1,
+html[data-theme="neon"] h2,
+html[data-theme="neon"] h3,
+html[data-theme="neon"] h4 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.01em; }
+html[data-theme="neon"] .logo,
+html[data-theme="neon"] .sidebar-logo,
+html[data-theme="neon"] .section-title { font-family: var(--font-sign); font-weight: 400; letter-spacing: 0.02em; }
+
+/* The logo is the one big neon sign. It "powers on" once when the page loads. */
+html[data-theme="neon"] .logo { font-size: 26px; color: #ffe6f2;
+    text-shadow: 0 0 3px #ffd0e6, 0 0 10px var(--accent), 0 0 26px var(--accent-border);
+    animation: neon-power-on 1.1s steps(1, end) 1; }
+@keyframes neon-power-on {
+    0%   { opacity: 0.25; text-shadow: none; }
+    8%   { opacity: 1;    text-shadow: 0 0 3px #ffd0e6, 0 0 10px var(--accent), 0 0 26px var(--accent-border); }
+    14%  { opacity: 0.3;  text-shadow: none; }
+    22%  { opacity: 1;    text-shadow: 0 0 3px #ffd0e6, 0 0 10px var(--accent), 0 0 26px var(--accent-border); }
+    30%  { opacity: 0.55; text-shadow: 0 0 6px var(--accent); }
+    38%  { opacity: 1;    text-shadow: 0 0 3px #ffd0e6, 0 0 10px var(--accent), 0 0 26px var(--accent-border); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-theme="neon"] .logo { animation: none; } }
+
+/* ---- Top bar ---- */
+html[data-theme="neon"] .nav { background: var(--bg-deep); border-bottom: 1px solid var(--border-strong); box-shadow: none; position: sticky; top: 0; }
+html[data-theme="neon"] body > header { position: sticky; top: 0; }
+
+html[data-theme="neon"] .menu-button,
+html[data-theme="neon"] .search-icon,
+html[data-theme="neon"] .surprise-button,
+html[data-theme="neon"] .profile-button,
+html[data-theme="neon"] .search-box input,
+html[data-theme="neon"] .sf-button,
+html[data-theme="neon"] .action-box,
+html[data-theme="neon"] .genre-selector-button,
+html[data-theme="neon"] .tag-selector-button,
+html[data-theme="neon"] .year-selector-button,
+html[data-theme="neon"] .status-selector-button,
+html[data-theme="neon"] .format-selector-button,
+html[data-theme="neon"] .exclude-selector-button,
+html[data-theme="neon"] .because-input,
+html[data-theme="neon"] .because-btn,
+html[data-theme="neon"] .browse-tab {
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); color: var(--text);
+    transition: border-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+html[data-theme="neon"] .search-box input { padding-left: 16px; }
+html[data-theme="neon"] .genre-selector-button,
+html[data-theme="neon"] .tag-selector-button,
+html[data-theme="neon"] .year-selector-button,
+html[data-theme="neon"] .status-selector-button,
+html[data-theme="neon"] .format-selector-button,
+html[data-theme="neon"] .exclude-selector-button { padding-left: 14px; }
+
+/* Hover and focus: the tube switches on (thin bright outline + a small glow) */
+html[data-theme="neon"] .menu-button:hover,
+html[data-theme="neon"] .search-icon:hover,
+html[data-theme="neon"] .surprise-button:hover,
+html[data-theme="neon"] .profile-button:hover,
+html[data-theme="neon"] .sf-button:hover,
+html[data-theme="neon"] .details-button:hover,
+html[data-theme="neon"] .because-btn:hover { border-color: var(--accent); color: var(--accent-hover); box-shadow: 0 0 0 1px var(--accent), 0 0 12px var(--accent-soft); background: var(--surface); }
+html[data-theme="neon"] .search-box input:focus,
+html[data-theme="neon"] .because-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 12px var(--cyan-soft); outline: none; }
+
+/* ---- Page tabs (Home / Discover) ----
+   Layout comes from page-nav.css (full width on desktop, bottom bar on phones).
+   Here the current tab is a lit tube: pink text with a glow, and a glowing line. */
+html[data-theme="neon"] .page-navigation { background: var(--bg-deep); }
+html[data-theme="neon"] .page-option[aria-current="page"],
+html[data-theme="neon"] .page-option.active,
+html[data-theme="neon"] .page-option[aria-current="page"]:hover { color: var(--accent); text-shadow: 0 0 10px var(--accent-border); }
+html[data-theme="neon"] .page-option[aria-current="page"] .page-option-icon { filter: drop-shadow(0 0 4px var(--accent)); }
+html[data-theme="neon"] .page-tab-indicator { background-color: var(--accent); box-shadow: 0 0 12px var(--accent), 0 0 3px var(--accent); }
+@media (min-width: 701px) {
+    html[data-theme="neon"] .page-tab-indicator { background-color: transparent; box-shadow: 0 8px 14px -8px var(--accent); }
+}
+
+/* ---- Sidebar ---- */
+html[data-theme="neon"] .sidebar { background: var(--bg-deep); border-right: 1px solid var(--border-strong); }
+html[data-theme="neon"] .sidebar li > a,
+html[data-theme="neon"] .sidebar li > button { border-radius: var(--radius-md); margin: 2px 10px; width: calc(100% - 20px); padding: 13px 16px; }
+html[data-theme="neon"] .sidebar li > a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); color: var(--accent-hover); }
+
+/* ---- Cards and panels: flat, with a dim outline that lights up on hover ---- */
+html[data-theme="neon"] .anime-card,
+html[data-theme="neon"] .mode-card,
+html[data-theme="neon"] .recommendation-controls,
+html[data-theme="neon"] .search-panel,
+html[data-theme="neon"] .journey-banner,
+html[data-theme="neon"] .library-nav,
+html[data-theme="neon"] .library-stat {
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+}
+html[data-theme="neon"] .anime-card,
+html[data-theme="neon"] .mode-card { transition: border-color .18s ease, box-shadow .18s ease; }
+html[data-theme="neon"] .anime-card:hover,
+html[data-theme="neon"] .mode-card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-soft); }
+html[data-theme="neon"] .recommendation-controls { margin: var(--space-4) var(--gutter); padding: var(--space-5) var(--gutter); }
+
+/* ---- Pills, tabs, tags: outlined tubes, "on" = pink outline + tint (never a gradient fill) ---- */
+html[data-theme="neon"] .genre-pill,
+html[data-theme="neon"] .discover-tab,
+html[data-theme="neon"] .ad-tag,
+html[data-theme="neon"] .library-nav-link { border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); }
+html[data-theme="neon"] .genre-strip .genre-pill { background: rgba(4, 6, 10, 0.7); }
+html[data-theme="neon"] .genre-pill:hover,
+html[data-theme="neon"] .discover-tab:hover { border-color: var(--accent); color: var(--accent-hover); box-shadow: 0 0 10px var(--accent-soft); }
+html[data-theme="neon"] .discover-tab[aria-selected="true"],
+html[data-theme="neon"] .library-nav-link[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); box-shadow: 0 0 12px var(--accent-soft); }
+html[data-theme="neon"] .action-btn { border: 0; background: transparent; border-radius: var(--radius-md); color: var(--text); }
+html[data-theme="neon"] .action-btn:hover { background: var(--accent-soft); color: var(--accent-hover); }
+
+/* ---- Section titles: neon lettering + a glowing tube bar on the left ---- */
+html[data-theme="neon"] .section-title { border: 0; font-size: 1.7rem; color: var(--text); }
+html[data-theme="neon"] .section-title::before { background: var(--accent); box-shadow: 0 0 10px var(--accent), 0 0 3px var(--accent); }
+html[data-theme="neon"] .filter-group h2,
+html[data-theme="neon"] .filter-group label { font-size: 0.8rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.12em; }
+
+/* ---- Hero: a normal full-width banner (the rounded glowing box looked like a template) ---- */
+html[data-theme="neon"] .hero-title { font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---- Misc ---- */
+html[data-theme="neon"] ::-webkit-scrollbar-thumb { background: var(--accent-deep); }
+html[data-theme="neon"] ::selection { background: var(--accent); color: var(--on-accent); }
+html[data-theme="neon"] .sf-menu,
+html[data-theme="neon"] .because-suggest { background: var(--bg-deep); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+html[data-theme="neon"] .library-stat strong { color: var(--cyan); text-shadow: 0 0 12px var(--cyan-soft); }
+
+/* Genre links on the anime page: outlined tubes that light up */
+html[data-theme="neon"] .ap-genre-inline a,
+html[data-theme="neon"] .ap-sec-genres a { border-radius: var(--radius-md); background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+html[data-theme="neon"] .ap-genre-inline a:hover,
+html[data-theme="neon"] .ap-sec-genres a:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); box-shadow: 0 0 10px var(--accent-soft); }
+
+/* The main hero button is the one solid "on" tube (the other buttons are outlines) */
+html[data-theme="neon"] .details-button { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); font-weight: 600; border-radius: var(--radius-md); box-shadow: 0 0 16px var(--accent-soft); transition: background-color .15s ease, box-shadow .15s ease; }
+html[data-theme="neon"] .details-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); box-shadow: 0 0 22px var(--accent-border); }

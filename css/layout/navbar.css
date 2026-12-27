@@ -1,0 +1,354 @@
+/* ==================================================
+   2. HEADER & NAVIGATION
+   ==================================================
+   Controls the main navigation bar shared by
+   all pages.
+*/
+
+.nav {
+    position: relative;
+    z-index: var(--z-nav);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px var(--gutter);
+    gap: 20px;
+
+    background-color: var(--bg-deep);
+}
+
+
+/* Left side of navbar */
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* Right side of navbar */
+.nav-right {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+
+/* Menu (hamburger) button: opens the sidebar */
+.menu-button {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+
+    background-color: var(--surface-raised);
+    color: var(--text);
+
+    font-size: 19px;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--ease),
+        border-color var(--ease);
+}
+
+
+/* Menu button hover effect */
+.menu-button:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--text-faint);
+}
+
+
+/* Website logo */
+.logo {
+    font-size: 25px;
+    padding-left: 10px;
+    color: var(--accent-deep);
+}
+
+
+/* ==================================================
+   4. SEARCH BOX
+   ==================================================
+   The search field in the navbar. Three separate boxes sit in a row:
+   the text field, the search button and the surprise button.
+*/
+
+.search-box {
+    position: absolute;
+
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 560px;
+    max-width: 42%;
+
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    overflow: visible;
+}
+
+
+/* Search input: its own box */
+.search-box input {
+    flex: 1;
+
+    /* Lets it shrink on narrow screens; without this the box is as wide as
+       the input's built-in default and pushes the page sideways. */
+    min-width: 0;
+
+    height: 100%;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    outline: none;
+
+    background-color: var(--surface-raised);
+    color: var(--text);
+
+    font-size: 15px;
+
+    transition: border-color 0.2s ease;
+}
+
+
+/* Search input focus effect */
+.search-box input:focus {
+    border-color: var(--text-faint);
+}
+
+
+/* Search input placeholder */
+.search-box input::placeholder {
+    color: var(--text-faint);
+}
+
+
+/* The search button and the surprise button: one box each */
+.search-icon,
+.surprise-button {
+    flex: none;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+
+    background-color: var(--surface-raised);
+    color: var(--text-muted);
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.search-icon:hover,
+.surprise-button:hover {
+    border-color: var(--text-faint);
+    background-color: var(--surface-hover);
+    color: var(--text);
+}
+
+
+/* The drawn icons inside the two buttons */
+.search-icon svg,
+.surprise-button svg {
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* Surprise button while a random anime is being found */
+.surprise-button.is-loading {
+    cursor: progress;
+}
+
+.surprise-button.is-loading svg {
+    animation: surprise-spin 0.8s linear infinite;
+}
+
+/* ...and when none could be found */
+.surprise-button.is-error {
+    border-color: var(--danger, #ff8a80);
+    color: var(--danger, #ff8a80);
+}
+
+@keyframes surprise-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==================================================
+   5. PROFILE BUTTON
+   ==================================================
+   Creates the circular profile button and its
+   CSS-drawn user icon.
+*/
+
+.profile-button {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid var(--text-faint);
+    border-radius: 50%;
+
+    background-color: var(--surface-raised);
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Profile button hover effect */
+.profile-button:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--text-faint);
+}
+
+
+/* Profile icon container */
+.profile-icon {
+    position: relative;
+
+    width: 20px;
+    height: 20px;
+
+    display: block;
+}
+
+
+/* Head of profile icon */
+.profile-icon::before {
+    content: "";
+
+    position: absolute;
+
+    top: 1px;
+    left: 50%;
+
+    width: 7px;
+    height: 7px;
+
+    transform: translateX(-50%);
+
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+}
+
+
+/* Body of profile icon */
+.profile-icon::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: 1px;
+    left: 50%;
+
+    width: 15px;
+    height: 8px;
+
+    transform: translateX(-50%);
+
+    border: 1.5px solid var(--text-muted);
+    border-radius: 10px 10px 6px 6px;
+}
+
+
+/* ==================================================
+   7. MOBILE NAVIGATION
+   ==================================================
+   Adjusts the shared navbar for smaller screens.
+*/
+
+/* Up to 1000px the centered search box would run into the logo, so it
+   becomes a flexible bar between the logo and the profile button. */
+@media (max-width: 1000px) {
+
+    .search-box {
+        position: static;
+
+        transform: none;
+
+        flex: 1;
+
+        width: auto;
+        max-width: none;
+
+        min-width: 100px;
+    }
+}
+
+/* Phones: a tighter navbar. The search box (field and its two buttons)
+   moves to its own full-width row under the logo and the profile button,
+   so it never gets squeezed. */
+@media (max-width: 700px) {
+
+    .nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        row-gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .search-box {
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+}
+
+/* Palette (theme) button added by js/theme.js: same footprint as the other round buttons */
+.theme-button { flex: none; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; }
+
+/* Space between the right-hand buttons (theme palette, profile) */
+.nav-right { display: flex; align-items: center; gap: 12px; }

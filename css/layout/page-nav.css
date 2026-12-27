@@ -1,0 +1,257 @@
+/* ==================================================
+   6. PAGE NAVIGATION
+   ==================================================
+   The two tabs under the navbar (Home and Discover).
+   Slim, in the site's font and orange: the current tab is orange with a
+   thin line under it; the other one is soft grey and brightens on hover.
+   The line is one element (.page-tab-indicator) that sits under the
+   current tab, and slides to the other tab when you switch pages (the
+   page transitions at the end of this file).
+   The markup says which tab is current, in two ways that agree:
+   aria-current="page" on the link and data-current on this bar.
+*/
+
+.page-navigation {
+    position: relative;
+
+    display: flex;
+
+    width: 100%;
+
+    background-color: var(--bg-deep);
+
+    border-bottom: 1px solid var(--border);
+}
+
+
+/* Individual tab */
+.page-option {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    height: 44px;
+    padding: 0 20px;
+
+    color: var(--text-muted);
+
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+.page-option:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+}
+
+
+/* The tab you are on */
+.page-option[aria-current="page"],
+.page-option.active {
+    color: var(--accent);
+}
+
+.page-option:focus-visible {
+    outline-offset: -3px;
+}
+
+
+/* Small icon in front of the tab's name */
+.page-option-icon {
+    flex: none;
+
+    width: 16px;
+    height: 16px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+/* The line under the current tab: half the bar wide, so it covers one tab */
+.page-tab-indicator {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+
+    width: 50%;
+    height: 2px;
+
+    border-radius: 2px 2px 0 0;
+
+    background-color: var(--accent);
+
+    transition: transform 0.3s ease;
+}
+
+.page-navigation[data-current="recommendation"] .page-tab-indicator {
+    transform: translateX(100%);
+}
+
+/* A page that is neither tab (browse.html) shows no line */
+.page-navigation[data-current="none"] .page-tab-indicator {
+    opacity: 0;
+}
+
+
+/* ==================================================
+   7. DESKTOP LOOK: TWO FULL-WIDTH TABS
+   ==================================================
+   From 701px up the bar stays stretched across the whole page, one half for
+   each tab. What changed from the old flat strip:
+   - taller tabs with a bigger icon and label, so they read as buttons
+   - a thin divider between the two halves
+   - the current tab is lit as a whole half: a soft glow rising from a
+     thick line at the bottom (not just a 2px hairline)
+   The lit half is the sliding .page-tab-indicator, behind the labels. It is
+   exactly half the bar wide, so moving it 100% lands it on the other tab.
+   Phones keep the bottom bar (mobile-tabbar.css).
+*/
+
+@media (min-width: 701px) {
+
+    html[data-theme] .page-navigation {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+
+        width: 100%;
+        margin: 0;
+        padding: 0;
+
+        border: 0;
+        border-bottom: 1px solid var(--border-strong);
+        border-radius: 0;
+        background: var(--surface);
+    }
+
+    html[data-theme] .page-option {
+        position: relative;
+        z-index: 1;                      /* above the lit half */
+
+        flex: none;
+        gap: 10px;
+        height: 54px;
+        padding: 0 var(--gutter);
+
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-muted);
+
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    html[data-theme] .page-option-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Divider between the two halves */
+    html[data-theme] .page-option + .page-option::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        bottom: 14px;
+        left: 0;
+        width: 1px;
+        background: var(--border-strong);
+    }
+
+    html[data-theme] .page-option:hover {
+        background: var(--surface-hover);
+        color: var(--text);
+    }
+
+    /* The tab you are on: the lit half behind it provides the background */
+    html[data-theme] .page-option[aria-current="page"],
+    html[data-theme] .page-option.active,
+    html[data-theme] .page-option[aria-current="page"]:hover {
+        background: transparent;
+        color: var(--accent);
+    }
+
+    /* The house gets a soft fill when Home is the current page */
+    html[data-theme] .page-option[data-page="rating"][aria-current="page"] .home-body {
+        fill: currentColor;
+        fill-opacity: 0.22;
+    }
+
+    html[data-theme] .page-tab-indicator {
+        top: 0;
+        bottom: -1px;
+        left: 0;
+        z-index: 0;
+
+        width: 50%;
+        height: auto;
+
+        border-radius: 0;
+        border-bottom: 3px solid var(--accent);
+        background: linear-gradient(to top, var(--accent-soft), transparent 90%);
+        box-shadow: none;
+    }
+}
+
+
+/* ==================================================
+   8. PAGE TRANSITIONS
+   ==================================================
+   Going from one page to another fades instead of flashing white.
+   The navbar and the tabs stay where they are, and the line under the
+   tabs slides to the other tab. Chrome, Edge and Safari do this; other
+   browsers simply load the page as usual.
+*/
+
+@view-transition {
+    navigation: auto;
+}
+
+/* Naming the header makes it its own layer. The search results and the account
+   menu hang down over the tabs, so that layer has to sit above the tabs. */
+/* Only the site header (a direct child of <body>). A plain `header` selector also hit the
+   Start here intro and the details dialog, and two elements with one transition name make
+   the browser cancel the whole page transition. */
+body > header {
+    position: relative;
+    z-index: var(--z-header);
+    view-transition-name: site-header;
+}
+
+.page-navigation {
+    view-transition-name: page-tabs;
+}
+
+.page-tab-indicator {
+    view-transition-name: page-tab-indicator;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.18s;
+}
+
+::view-transition-group(page-tab-indicator) {
+    animation-duration: 0.3s;
+    animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

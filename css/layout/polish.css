@@ -1,0 +1,85 @@
+/* UI polish. Loaded last. */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+html[data-theme="classic"] {
+    --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Name and Home / Discover tabs: white text, orange only as a marker */
+html[data-theme="classic"] body .logo { color: #fff !important; -webkit-text-fill-color: #fff; background: none; font-size: 23px; font-weight: 800; letter-spacing: -0.02em; }
+html[data-theme="classic"] .page-option { min-height: 0; padding-block: 12px; background: none; text-shadow: none; }
+html[data-theme="classic"] .page-option[aria-current="page"],
+html[data-theme="classic"] .page-option.active { color: #fff; background: none; }
+html[data-theme="classic"] .page-option-icon { filter: none; }
+
+/* Genre row: quiet chips instead of black boxes */
+.genre-strip .genre-pill {
+    min-height: 34px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px; background: rgba(255, 255, 255, 0.06); font-size: 0.8125rem;
+}
+.genre-strip .genre-pill:hover { border-color: var(--accent); }
+
+.anime-row { --card-width: clamp(132px, 15vw, 186px); }
+
+/* Full-screen profile */
+html.account-open { overflow: hidden; }
+.account-menu {
+    position: fixed; inset: 0; z-index: 1000; width: auto; max-height: none;
+    margin: 0; border: 0; border-radius: 0; gap: 12px; overscroll-behavior: contain;
+    padding: 0 max(16px, calc((100% - 680px) / 2)) calc(32px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg, #0d0f14); box-shadow: none;
+}
+.account-bar {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center;
+    justify-content: space-between; padding: 14px 0; background: inherit;
+}
+.account-bar-title { margin: 0; font-size: 1.25rem; }
+.account-close {
+    min-height: 40px; padding: 0 16px; border: 1px solid var(--border-strong);
+    border-radius: 999px; background: none; color: var(--text); cursor: pointer;
+}
+.account-menu > .account-id { margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: 16px; }
+.account-menu .account-btn { justify-content: flex-start; text-align: left; }
+.account-menu .account-btn-primary { justify-content: center; }
+html[data-theme="classic"] .account-menu .account-btn { background: var(--surface-raised); color: var(--text); border-color: var(--border); }
+html[data-theme="classic"] .account-menu .account-btn:hover { border-color: var(--accent); }
+html[data-theme="classic"] .account-menu .account-btn-primary { background: var(--accent); color: var(--on-accent); }
+html[data-theme="classic"] .account-menu .account-btn-danger { background: none; color: var(--danger); }
+
+/* Sync and conflict lists: one card per item, easy to scan */
+.account-menu .account-list { display: grid; gap: 10px; padding: 0; list-style: none; }
+.account-menu .account-item { display: grid; gap: 8px; padding: 14px; background: var(--surface); }
+.account-menu .account-note, .account-menu .account-hint { line-height: 1.55; font-size: 0.8125rem; }
+
+@media (max-width: 640px) {
+    html[data-theme="classic"] .logo { font-size: 18px; }
+    .anime-row { --card-width: 132px; }
+    html[data-theme] .hero-title { font-size: 1.75rem; }
+    html[data-theme="classic"] .page-option { padding-block: 9px; font-size: 0.875rem; }
+    .account-menu .account-bar-title { font-size: 1.05rem; }
+}
+
+/* Library tiles and account buttons */
+.account-menu .easy-library { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.account-menu .easy-library a { padding: 16px 8px; text-align: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; }
+.account-menu .easy-library a:hover { border-color: var(--accent); }
+.account-menu .easy-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html[data-theme] .account-menu .easy-accounts .account-btn { justify-content: center; background: var(--surface); color: var(--text); border: 2px solid var(--accent); }
+
+/* Sync screens: one page scroll, pictures, tap to choose */
+.account-menu .account-list { max-height: none; overflow: visible; }
+.easy-card { display: flex; gap: 12px; align-items: center; text-align: left; }
+.easy-poster { width: 56px; height: 80px; flex: none; object-fit: cover; border-radius: 6px; background: var(--border); }
+.easy-text { display: grid; gap: 4px; min-width: 0; }
+.easy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.easy-choice { padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.easy-choice:hover { border-color: var(--accent); }
+.easy-bulk { display: grid; gap: 8px; }
+.easy-manual summary { cursor: pointer; font-size: 0.8125rem; }
+
+/* Profile photo */
+.easy-has-avatar { position: relative; overflow: hidden; }
+.easy-has-avatar > svg { visibility: hidden; }
+.easy-avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.easy-photo { display: flex; gap: 10px; }
+.account-menu .easy-photo .account-btn { justify-content: center; flex: 1; }

@@ -1,0 +1,58 @@
+/* ==================================================
+   PHONE LAYOUT  (loaded after the theme, so it wins)
+   ==================================================
+   1. Slim one-row top bar, search collapsed into an icon (mobile-nav.js opens it)
+   2. Home page: the top bar floats OVER the hero (body.page-home)
+   3. Hero is full-bleed and tall: no margin, no border, no rounded box,
+      centred text, long fade into the page colour
+*/
+@media (max-width: 700px) {
+html[data-theme] .nav { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; min-height: 58px; }
+html[data-theme] .nav-left { flex: 1; min-width: 0; gap: 10px; }
+html[data-theme] .logo { font-size: 15px; letter-spacing: 0.03em; padding-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme] .logo::before { display: none; }
+html[data-theme] .search-box { position: static; transform: none; order: 0; flex: 0 0 auto;
+        width: auto; max-width: none; min-width: 0; height: 40px; gap: 6px; }
+html[data-theme] .search-box input { display: none; }
+html[data-theme] .search-box.is-open { position: absolute; left: 12px; right: 12px; top: 9px; z-index: 70;
+        width: auto; padding: 0; background: var(--bg-deep); }
+html[data-theme] .search-box.is-open input { display: block; }
+html[data-theme] body.page-home > header { position: absolute; top: 0; left: 0; right: 0; }
+html[data-theme] .page-home .nav { position: relative; top: auto; background: transparent; border: 0;
+        box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme] .hero-carousel { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+        clip-path: none; height: clamp(540px, 88svh, 780px); }
+html[data-theme] .hero-carousel::before { inset: 0 0 auto; height: 130px; z-index: 2; opacity: 1;
+        background: linear-gradient(180deg, rgba(5, 6, 10, 0.78), transparent); }
+html[data-theme] .hero-carousel::after { inset: auto 0 0; height: 46%; z-index: 2;
+        background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 80%, transparent) 55%, var(--bg)); }
+html[data-theme] .slide { justify-content: center;
+        background-image:
+            linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 65%, transparent) 30%, transparent 62%),
+            var(--hero-poster, var(--hero-banner));
+        background-size: cover; background-position: center top; }
+html[data-theme] .slide-content { position: relative; z-index: 3; max-width: none; padding: 0 22px 84px; text-align: center; }
+html[data-theme] .hero-meta { justify-content: center; flex-wrap: wrap; }
+html[data-theme] .hero-title { font-size: clamp(1.9rem, 9vw, 2.6rem); line-height: 1.05; text-align: center; }
+html[data-theme] .hero-title.has-logo img { display: block; margin-inline: auto; max-height: 96px; }
+html[data-theme] .slide-content p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+        overflow: hidden; font-size: 0.95rem; margin-bottom: var(--space-4); }
+html[data-theme] .hero-buttons { justify-content: center; width: 100%; }
+html[data-theme] .arrow { top: 42%; width: 34px; height: 34px; font-size: 12px; background: rgba(5, 6, 10, 0.45); }
+html[data-theme] .right-arrow { right: 10px; }
+html[data-theme] .left-arrow { left: 10px; right: auto; }
+html[data-theme] .page-home .journey-banner { position: absolute; top: 66px; left: 12px; right: 12px; z-index: 5;
+        margin: 0; background: color-mix(in srgb, var(--surface) 82%, transparent);
+        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+    /* ---- per-theme phone tweaks ---- */
+    html[data-theme="manga"] .logo { font-size: 17px; letter-spacing: 0.04em; flex: 1; }
+    html[data-theme="manga"] .page-home .logo { color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+    html[data-theme="manga"] .page-home .logo::first-letter { color: var(--accent); }
+    html[data-theme="manga"] .hero-carousel { border-bottom: 4px solid var(--ink); }
+    html[data-theme="manga"] .slide-content p, html[data-theme="manga"] .hero-meta li { text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+    html[data-theme="classic"] .page-home .logo { color: var(--accent); }
+    html[data-theme] .theme-button { display: none; }
+    html[data-theme="sakura"] .hero-carousel { border-radius: 0 0 28px 28px; }
+    html[data-theme="sakura"] .page-home .logo { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+}

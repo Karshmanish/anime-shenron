@@ -1,0 +1,723 @@
+/* ==================================================
+   ANIME-SHENRON START HERE
+   ==================================================
+   The "Start here" page (built by journey.js) and the small banner on the
+   home page that points to it (journey-banner.js).
+   Colors, fonts and spacing come from theme.css.
+*/
+
+
+/* ==================================================
+   1. THE PAGE
+================================================== */
+
+.journey {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--gutter) var(--space-6);
+}
+
+.journey-hero h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.journey-lead {
+    max-width: 62ch;
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.journey-progress {
+    margin-top: var(--space-5);
+}
+
+.journey-progress-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-raised);
+}
+
+.journey-progress-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 0.4s ease;
+}
+
+.journey-progress-text {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+/* "Hide anime already in my list" */
+.journey-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.journey-toggle {
+    height: 34px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.journey-toggle:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.journey-toggle[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.journey-options-note {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.journey-empty {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.journey-warning {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+
+/* ==================================================
+   2. UP NEXT
+================================================== */
+
+.journey-next {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+}
+
+.journey-next h2 {
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.journey-next-poster {
+    flex: none;
+    align-self: flex-start;
+    width: 120px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    cursor: pointer;
+}
+
+.journey-next-poster img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
+.journey-next-body {
+    min-width: 0;
+}
+
+.journey-next-title {
+    margin-top: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.journey-finished p {
+    max-width: 60ch;
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   3. STAGES AND STEPS
+================================================== */
+
+.journey-stage {
+    margin-top: var(--space-6);
+}
+
+.journey-stage-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.journey-stage-label {
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.journey-stage-text {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+}
+
+/* The choice of direction in stage 3 */
+.journey-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.journey-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 36px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.journey-tab:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.journey-tab[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.journey-tab-count {
+    color: var(--text-faint);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.journey-steps {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    list-style: none;
+}
+
+.journey-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: var(--space-3);
+}
+
+/* The line that joins one step to the next */
+.journey-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 38px;
+    bottom: calc(var(--space-3) * -1);
+    left: 17px;
+    width: 2px;
+    background: var(--border-strong);
+}
+
+.journey-step-number {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.journey-step.is-next .journey-step-number {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.journey-step.is-done .journey-step-number {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.journey-card {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.journey-step.is-next .journey-card {
+    border-color: var(--accent-border);
+}
+
+.journey-step.is-done .journey-card {
+    opacity: 0.65;
+}
+
+.journey-step.is-done .journey-card:hover {
+    opacity: 1;
+}
+
+.journey-poster {
+    align-self: start;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    cursor: pointer;
+}
+
+.journey-poster img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
+.journey-body {
+    min-width: 0;
+}
+
+.journey-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px var(--space-2);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.journey-title button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.journey-title button:hover {
+    color: var(--accent);
+}
+
+.journey-chip {
+    padding: 2px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.journey-chip-done,
+.journey-chip-next {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.journey-meta {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+.journey-why {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.journey-note {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-style: italic;
+}
+
+
+/* ==================================================
+   3b. WHAT'S NEXT (after the last stage)
+   Locked while steps are left; two choices once the path is finished.
+================================================== */
+
+.journey-whats-next:focus {
+    outline: none;
+}
+
+.journey-lock {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.journey-lock svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.journey-lock strong {
+    color: var(--text);
+}
+
+.journey-skip {
+    margin-top: var(--space-3);
+    font-size: 0.875rem;
+}
+
+.journey-skip a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.journey-skip a:hover {
+    text-decoration: underline;
+}
+
+.journey-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+}
+
+.journey-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.journey-choice-guided {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+}
+
+.journey-choice-tag {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.journey-choice h3 {
+    margin-top: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.journey-choice p {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.journey-choice .journey-choice-status {
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.journey-choice .journey-actions {
+    margin-top: auto;
+    padding-top: var(--space-3);
+}
+
+.journey-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.journey-recommended {
+    margin-top: var(--space-6);
+}
+
+.journey-recommended-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .journey-choices {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==================================================
+   4. BUTTONS
+================================================== */
+
+.journey-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.journey-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.journey-btn:hover {
+    background: var(--surface-hover);
+}
+
+.journey-btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.journey-btn-primary:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+}
+
+.journey-btn-watch {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.journey-btn-watch:hover {
+    background: var(--accent-soft);
+}
+
+.journey-btn-watch[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+
+/* ==================================================
+   5. SMALL SCREENS
+================================================== */
+
+@media (max-width: 600px) {
+    .journey {
+        padding: var(--space-4) var(--gutter) var(--space-6);
+    }
+
+    .journey-next {
+        gap: var(--space-3);
+        padding: var(--space-3);
+    }
+
+    .journey-next-poster {
+        width: 84px;
+    }
+
+    .journey-next-title {
+        font-size: 1.125rem;
+    }
+
+    .journey-step {
+        grid-template-columns: 28px 1fr;
+        gap: var(--space-2);
+    }
+
+    .journey-step-number {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+
+    .journey-step:not(:last-child)::before {
+        top: 30px;
+        left: 13px;
+    }
+
+    .journey-card {
+        grid-template-columns: 64px 1fr;
+        gap: var(--space-3);
+    }
+}
+
+
+/* ==================================================
+   6. THE BANNER ON THE HOME PAGE
+   ==================================================
+   Shown only while the user's list is empty (journey-banner.js).
+*/
+
+.journey-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: var(--space-2) var(--gutter);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 0.9375rem;
+}
+
+.journey-banner-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.journey-banner-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 var(--space-4);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.journey-banner-link:hover {
+    background: var(--accent-hover);
+}
+
+.journey-banner-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.journey-banner-close:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.journey-banner-close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+@media (max-width: 600px) {
+    .journey-banner {
+        flex-wrap: wrap;
+        margin: var(--space-3) var(--space-4) 0;
+        padding: var(--space-3);
+    }
+
+    .journey-banner-text {
+        flex-basis: calc(100% - 44px);
+    }
+}

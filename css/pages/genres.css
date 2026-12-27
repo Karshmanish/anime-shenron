@@ -1,0 +1,159 @@
+/* ==================================================
+   ANIME-SHENRON GENRE ROW
+   ==================================================
+   The row of genre buttons at the bottom of the hero (built by genres.js).
+   It is pulled up over the hero's dark bottom edge so the two read as one
+   block. Colors, fonts and spacing come from theme.css. Load after hero.css.
+*/
+
+:root {
+    /* How far the row reaches up over the hero. hero.css lifts the slide
+       pagination by the same amount so the two never meet. */
+    --genre-overlap: 44px;
+
+    /* The genre buttons: one flat color, and a slightly lighter one on hover */
+    --genre-pill-bg: var(--bg-deep);
+    --genre-pill-bg-hover: var(--surface-hover);
+
+    /* Softer than pure white, so the medium-weight text sits gently */
+    --genre-pill-text: #e4e5ea;
+}
+
+.genre-strip {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: calc(var(--genre-overlap) * -1);
+    padding: 0 var(--gutter) var(--space-2);
+}
+
+/* The row itself: scrolls sideways, no scrollbar, and fades out at an edge
+   that has more behind it (genres.js sets --fade-left and --fade-right) */
+.genre-strip-list {
+    --fade-left: 0px;
+    --fade-right: 0px;
+
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    list-style: none;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+}
+
+.genre-strip-list::-webkit-scrollbar {
+    display: none;
+}
+
+.genre-strip-list > li {
+    flex: none;
+}
+
+/* A flat dark button: one solid color, no outline and no glow */
+.genre-pill {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--genre-pill-bg);
+    color: var(--genre-pill-text);
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.genre-pill:hover {
+    background: var(--genre-pill-bg-hover);
+    color: var(--accent);
+}
+
+.genre-pill:active {
+    transform: scale(0.97);
+}
+
+/* The small round arrows at the two ends */
+.genre-strip-arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    color: var(--bg);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.genre-strip-arrow[hidden] {
+    display: none;
+}
+
+.genre-strip-arrow:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.genre-strip-arrow:active {
+    transform: scale(0.92);
+}
+
+.genre-strip-arrow svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+    :root {
+        --genre-overlap: 42px;
+    }
+
+    .genre-strip {
+        padding: 0 var(--gutter) var(--space-2);
+    }
+
+    .genre-pill {
+        height: 30px;
+        padding: 0 14px;
+        font-size: 0.78125rem;
+    }
+}
+
+/* Touch screens swipe the row, so the arrows are not needed */
+@media (hover: none) {
+    .genre-strip-arrow {
+        display: none;
+    }
+}
+
+
+/* A darker band behind the whole genre row, so it sits calmly under the hero
+   instead of looking highlighted against the artwork */
+.genre-strip::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--genre-overlap) * -0.6) 0 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-deep) 82%, transparent) 55%, var(--bg-deep));
+    pointer-events: none;
+}

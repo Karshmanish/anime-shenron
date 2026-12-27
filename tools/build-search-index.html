@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build search index - Anime-Shenron</title>
+
+    <style>
+        body {
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #0c0d11;
+            color: #f3f4f7;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            margin: 28px 0 4px;
+            font-size: 1.125rem;
+        }
+
+        .file-row {
+            margin-top: 20px;
+            font-size: 0.875rem;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin-top: 6px;
+            color: #a4a9b6;
+        }
+
+        p,
+        li {
+            color: #a4a9b6;
+        }
+
+        code {
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #1b1e26;
+            color: #f3f4f7;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 24px 0 16px;
+        }
+
+        button {
+            height: 42px;
+            padding: 0 18px;
+            border: 1px solid #f28c28;
+            border-radius: 8px;
+            background: transparent;
+            color: #f28c28;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: #f28c28;
+            color: #1b1004;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        progress {
+            width: 100%;
+            height: 14px;
+        }
+
+        #status {
+            margin-top: 12px;
+            color: #f3f4f7;
+        }
+
+        #log {
+            height: 200px;
+            margin-top: 16px;
+            padding: 12px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: #14161c;
+            color: #a4a9b6;
+            font: 0.8125rem/1.5 ui-monospace, Consolas, monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Build the search index</h1>
+
+    <p>
+        This page makes <code>search-index.json</code>, the list of anime titles your website
+        searches. Open it through your local server (for example VS Code Live Server).
+    </p>
+
+    <h2>Quick update (about a minute)</h2>
+    <p>
+        Adds anime that were created since your file was built, and refreshes the scores of the
+        anime airing now and next season. Do this about once a week.
+    </p>
+    <ol>
+        <li>Click <strong>Update my file</strong>. It reads the <code>search-index.json</code>
+            next to this page. If it cannot find it, choose the file with the box below first.</li>
+        <li>When it finishes, a new <code>search-index.json</code> downloads. Replace your old one
+            with it.</li>
+    </ol>
+
+    <h2>Full build (about 20 minutes)</h2>
+    <p>
+        Downloads every anime from scratch. Use it the first time, or if the quick update says
+        too many anime are missing.
+    </p>
+    <ol>
+        <li>Click <strong>Start building</strong> and keep this tab open. It takes about 20 minutes
+            because AniList only allows about 30 requests per minute, so the page paces itself.
+            If it stops for any reason, click <strong>Resume</strong> and it continues where it
+            left off.</li>
+        <li>When it finishes, the file downloads by itself. Move it into the same folder as
+            <code>index.html</code>.</li>
+    </ol>
+
+    <p>
+        This is a private tool for you. Do not upload this page to your public website.
+    </p>
+
+    <p class="file-row">
+        <label>Your current search-index.json (only needed if the page cannot find it itself):
+            <input type="file" id="fileInput" accept=".json,application/json">
+        </label>
+    </p>
+
+    <div class="buttons">
+        <button class="primary" id="updateButton" type="button">Update my file</button>
+        <button id="startButton" type="button">Start building</button>
+        <button id="resumeButton" type="button" disabled>Resume</button>
+        <button id="stopButton" type="button" disabled>Stop</button>
+        <button id="downloadButton" type="button" disabled>Download what I have</button>
+    </div>
+
+    <progress id="progress" value="0" max="100"></progress>
+    <p id="status">Not started.</p>
+    <div id="log" aria-live="polite"></div>
+
+    <script>
+        /* ==================================================
+           SETTINGS
+        ================================================== */
+
+        const API_URL = "https://graphql.anilist.co";
+        const PER_PAGE = 50;                // the most AniList allows
+        const DELAY_MS = 2200;              // pause between requests (about 27 per minute)
+        const MAX_DELAY_MS = 4500;          // the pause grows if AniList pushes back
+        const NETWORK_WAIT_SECONDS = 70;    // wait after "Failed to fetch"
+        const MAX_RETRIES = 8;
+        const MAX_SYNONYMS = 6;
+        const FIRST_YEAR = 1917;            // the oldest anime on AniList
+        const CHECKPOINT_KEY = "animeShenronIndexBuild";
+
+        /*
+         * AniList does not let a single search page through the whole
+         * catalog, so we download it in small slices: groups of start
+         * years (single years for recent, busy years), plus a few slices
+         * for anime with no start date yet (announced, cancelled, on
+         * hiatus). Each slice is read page by page, and duplicates are
+         * removed afterwards.
+         */
+        const QUERY = `
+            query (
+                $page: Int
+                $after: FuzzyDateInt
+                $before: FuzzyDateInt
+                $status: MediaStatus
+            ) {
+                Page(page: $page, perPage: ${PER_PAGE}) {
+                    pageInfo {
+                        hasNextPage
+                    }
+                    media(
+                        type: ANIME
+                        sort: [ID]
+                        isAdult: false
+                        startDate_greater: $after
+                        startDate_lesser: $before
+                        status: $status
+                    ) {
+                        id
+                        title {
+                            english
+                            romaji
+                        }
+                        synonyms
+                        format
+                        seasonYear
+                        averageScore
+                        popularity
+                        coverImage {
+                            medium
+                        }
+                    }
+                }
+            }
+        `;
+
+        function buildSlices() {
+            const slices = [];
+            const lastYear = new Date().getFullYear() + 3;
+            let year = FIRST_YEAR;
+
+            while (year <= lastYear) {
+                // Old years have few anime, so group them to save requests.
+                const width = year < 1970 ? 5 : year < 1990 ? 3 : year < 2000 ? 2 : 1;
+                const end = Math.min(year + width - 1, lastYear);
+
+                // Dates are numbers like 20200315 (year, month, day).
+                // "after" the end of the year before and "before" the
+                // start of the year after means "inside these years".
+                slices.push({
+                    label: year === end ? String(year) : `${year}-${end}`,
+                    variables: {
+                        after: (year - 1) * 10000 + 1231,
+                        before: (end + 1) * 10000 + 101
+                    }
+                });
+
+                year = end + 1;
+            }
+
+            ["NOT_YET_RELEASED", "CANCELLED", "HIATUS"].forEach(status => {
+                slices.push({
+                    label: status.toLowerCase().replace(/_/g, " "),
+                    variables: { status }
+                });
+            });
+
+            return slices;
+        }
+
+
+        /* ==================================================
+           PAGE ELEMENTS AND STATE
+        ================================================== */
+
+        const startButton = document.getElementById("startButton");
+        const resumeButton = document.getElementById("resumeButton");
+        const stopButton = document.getElementById("stopButton");
+        const downloadButton = document.getElementById("downloadButton");
+        const updateButton = document.getElementById("updateButton");
+        const fileInput = document.getElementById("fileInput");
+        const progress = document.getElementById("progress");
+        const statusText = document.getElementById("status");
+        const logBox = document.getElementById("log");
+
+        let animeRows = [];
+        let stopRequested = false;
+        let running = false;
+        let delay = DELAY_MS;
+
+        function log(message) {
+            logBox.textContent += message + "\n";
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        /* A wait that ends early when Stop is clicked. */
+        async function sleep(milliseconds) {
+            const end = Date.now() + milliseconds;
+
+            while (Date.now() < end && !stopRequested) {
+                await new Promise(resolve =>
+                    setTimeout(resolve, Math.min(500, Math.max(end - Date.now(), 0)))
+                );
+            }
+        }
+
+        function checkStop() {
+            if (stopRequested) {
+                throw Object.assign(new Error("Stopped."), { stopped: true });
+            }
+        }
+
+        function slowDown() {
+            delay = Math.min(delay + 500, MAX_DELAY_MS);
+        }
+
+
+        /* ==================================================
+           PROGRESS THAT SURVIVES A STOP OR A CRASH
+        ================================================== */
+
+        function readCheckpoint() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CHECKPOINT_KEY));
+
+                if (saved?.version === 1 && Array.isArray(saved.rows)) return saved;
+            } catch {
+                // Nothing saved, or it could not be read.
+            }
+
+            return null;
+        }
+
+        function saveCheckpoint(nextSlice, totalSlices) {
+            try {
+                localStorage.setItem(CHECKPOINT_KEY, JSON.stringify({
+                    version: 1,
+                    nextSlice,
+                    totalSlices,
+                    rows: animeRows
+                }));
+            } catch {
+                log("Could not save progress in the browser (storage full). Keep this tab open.");
+            }
+        }
+
+        function clearCheckpoint() {
+            try {
+                localStorage.removeItem(CHECKPOINT_KEY);
+            } catch {
+                // Nothing to clear.
+            }
+        }
+
+
+        /* ==================================================
+           ASKING ANILIST (retries, rate limits, blocked requests)
+        ================================================== */
+
+        async function fetchPage(variables, query = QUERY) {
+            for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+                checkStop();
+
+                let response;
+
+                try {
+                    response = await fetch(API_URL, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({ query, variables })
+                    });
+                } catch (error) {
+                    /*
+                     * "Failed to fetch": there is no connection, or AniList is
+                     * blocking this browser for a minute after too many
+                     * requests (its blocking reply has no CORS headers, so the
+                     * browser cannot show the real reason). Waiting fixes it.
+                     */
+                    if (attempt === MAX_RETRIES) {
+                        throw new Error(
+                            "Could not reach AniList (no connection, or its rate limit). " +
+                            "Wait a few minutes, then click Resume."
+                        );
+                    }
+
+                    slowDown();
+                    log(
+                        `Could not reach AniList (probably its rate limit). ` +
+                        `Waiting ${NETWORK_WAIT_SECONDS} seconds (try ${attempt} of ${MAX_RETRIES - 1})...`
+                    );
+                    await sleep(NETWORK_WAIT_SECONDS * 1000);
+                    continue;
+                }
+
+                // Too many requests: wait as long as AniList asks.
+                if (response.status === 429) {
+                    const retryAfter = response.headers.get("Retry-After");
+                    const seconds = retryAfter !== null && Number.isFinite(Number(retryAfter))
+                        ? Number(retryAfter)
+                        : 60;
+
+                    slowDown();
+                    log(`AniList asked us to slow down. Waiting ${seconds + 1} seconds...`);
+                    await sleep((seconds + 1) * 1000);
+                    continue;
+                }
+
+                let result;
+
+                try {
+                    result = await response.json();
+                } catch {
+                    result = null;
+                }
+
+                // A rejected query (HTTP 400) will never succeed by
+                // retrying, so stop immediately and show the reason.
+                if (response.status === 400 && result?.errors?.length) {
+                    throw Object.assign(new Error(result.errors[0].message), { fatal: true });
+                }
+
+                if (!response.ok || !result || result.errors?.length) {
+                    if (attempt === MAX_RETRIES) {
+                        throw new Error(result?.errors?.[0]?.message || `HTTP ${response.status}`);
+                    }
+
+                    log(`AniList had a problem (HTTP ${response.status}). Retrying in ${attempt * 5} seconds...`);
+                    await sleep(attempt * 5000);
+                    continue;
+                }
+
+                // If AniList says we are nearly out of requests, pause now.
+                const remaining = Number(response.headers.get("X-RateLimit-Remaining"));
+
+                if (response.headers.get("X-RateLimit-Remaining") !== null && remaining <= 1) {
+                    log("Almost at AniList's limit. Pausing 61 seconds...");
+                    await sleep(61000);
+                }
+
+                return result.data.Page;
+            }
+
+            throw new Error("AniList kept refusing requests. Wait a few minutes, then click Resume.");
+        }
+
+
+        /* ==================================================
+           BUILDING THE INDEX
+        ================================================== */
+
+        /* One compact row for the file, or null when the anime has no usable title. */
+        function toRow(anime) {
+            const english = anime.title?.english || null;
+            const romaji = anime.title?.romaji || null;
+
+            if (!english && !romaji) return null;
+
+            // Compact row: [id, english, romaji, synonyms, format,
+            //               year, score, popularity, cover]
+            return [
+                anime.id,
+                english,
+                romaji,
+                (anime.synonyms || []).slice(0, MAX_SYNONYMS),
+                anime.format || null,
+                anime.seasonYear || null,
+                anime.averageScore ?? null,
+                anime.popularity || 0,
+                anime.coverImage?.medium || null
+            ];
+        }
+
+        function addAnime(media, seen) {
+            media.forEach(anime => {
+                const row = toRow(anime);
+
+                // Skip duplicates and anime with no usable title.
+                if (!row || seen.has(anime.id)) return;
+
+                seen.add(anime.id);
+                animeRows.push(row);
+            });
+        }
+
+        function updateButtons() {
+            startButton.disabled = running;
+            updateButton.disabled = running;
+            stopButton.disabled = !running;
+            resumeButton.disabled = running || !readCheckpoint();
+            downloadButton.disabled = running || animeRows.length === 0;
+        }
+
+        async function build(resume) {
+            const slices = buildSlices();
+            let firstSlice = 0;
+
+            stopRequested = false;
+            delay = DELAY_MS;
+
+            if (resume) {
+                const saved = readCheckpoint();
+
+                if (saved && saved.totalSlices === slices.length) {
+                    animeRows = saved.rows;
+                    firstSlice = saved.nextSlice;
+                    log(`Resuming with ${animeRows.length.toLocaleString()} anime already saved.`);
+                } else {
+                    log("The saved progress does not match, so starting again.");
+                    animeRows = [];
+                }
+            } else {
+                animeRows = [];
+                logBox.textContent = "";
+                clearCheckpoint();
+            }
+
+            running = true;
+            updateButtons();
+
+            const seen = new Set(animeRows.map(row => row[0]));
+
+            progress.max = slices.length;
+            progress.value = firstSlice;
+
+            try {
+                for (let i = firstSlice; i < slices.length; i++) {
+                    const slice = slices[i];
+                    let page = 1;
+
+                    while (true) {
+                        const data = await fetchPage({ ...slice.variables, page });
+
+                        addAnime(data.media || [], seen);
+
+                        statusText.textContent =
+                            `Downloaded ${animeRows.length.toLocaleString()} anime ` +
+                            `(${slice.label}, step ${i + 1} of ${slices.length})...`;
+
+                        const hasMore = Boolean(data.pageInfo?.hasNextPage);
+
+                        // Pause between every request to respect AniList's limit.
+                        await sleep(delay);
+                        checkStop();
+
+                        if (!hasMore) break;
+
+                        page++;
+                    }
+
+                    progress.value = i + 1;
+                    saveCheckpoint(i + 1, slices.length);
+
+                    if ((i + 1) % 5 === 0) {
+                        log(`${animeRows.length.toLocaleString()} anime so far (done through ${slice.label})...`);
+                    }
+                }
+
+                statusText.textContent =
+                    `Done. ${animeRows.length.toLocaleString()} anime. Downloading search-index.json...`;
+                log("Finished.");
+                downloadIndex();
+                clearCheckpoint();
+            } catch (error) {
+                if (error.stopped) {
+                    statusText.textContent =
+                        `Stopped with ${animeRows.length.toLocaleString()} anime saved. ` +
+                        "Click Resume to continue.";
+                    log("Stopped. Your progress is saved.");
+                } else {
+                    console.error(error);
+                    statusText.textContent = `Stopped: ${error.message}`;
+                    log(`Error: ${error.message}`);
+
+                    if (!error.fatal) log("Your progress is saved. Click Resume to continue.");
+                }
+            } finally {
+                running = false;
+                updateButtons();
+            }
+        }
+
+
+        /* ==================================================
+           SAVING THE FILE
+        ================================================== */
+
+        function downloadIndex() {
+            if (!animeRows.length) return;
+
+            // Cover URLs share a long beginning. Store it once and keep
+            // only the ending of each cover, which makes the file smaller.
+            const firstCover = animeRows.find(row => row[8])?.[8] || "";
+            const coverBase = firstCover.slice(0, firstCover.lastIndexOf("/") + 1);
+
+            const rows = animeRows.map(row => {
+                const copy = row.slice();
+
+                if (copy[8] && coverBase && copy[8].startsWith(coverBase)) {
+                    copy[8] = copy[8].slice(coverBase.length);
+                }
+
+                return copy;
+            });
+
+            const index = {
+                version: 1,
+                builtAt: new Date().toISOString(),
+                coverBase,
+                anime: rows
+            };
+
+            saveFile(index);
+        }
+
+        function saveFile(index) {
+            const blob = new Blob([JSON.stringify(index)], { type: "application/json" });
+            const link = document.createElement("a");
+
+            link.href = URL.createObjectURL(blob);
+            link.download = "search-index.json";
+            document.body.append(link);
+            link.click();
+            link.remove();
+
+            log(`Saved search-index.json (${(blob.size / 1024 / 1024).toFixed(2)} MB, ${index.anime.length.toLocaleString()} anime).`);
+        }
+
+
+        /* ==================================================
+           QUICK UPDATE: ADD NEW ANIME TO AN EXISTING FILE
+           1. Anime created since the file was built. AniList numbers new
+              entries upward, so the newest ids are fetched until ids the
+              file already has are reached.
+           2. Anime airing now and next season. Their score and
+              popularity change daily, so those rows are refreshed.
+           Anime already in the file keep their old data otherwise.
+        ================================================== */
+
+        const NEWEST_MAX_PAGES = 20;       // up to the 1,000 newest entries
+        const SEASON_MAX_PAGES = 3;        // up to 150 anime per season
+
+        const UPDATE_FIELDS = `
+            id
+            title {
+                english
+                romaji
+            }
+            synonyms
+            format
+            seasonYear
+            averageScore
+            popularity
+            coverImage {
+                medium
+            }
+        `;
+
+        const NEWEST_QUERY = `
+            query ($page: Int) {
+                Page(page: $page, perPage: ${PER_PAGE}) {
+                    pageInfo {
+                        hasNextPage
+                    }
+                    media(type: ANIME, sort: [ID_DESC], isAdult: false) {
+                        ${UPDATE_FIELDS}
+                    }
+                }
+            }
+        `;
+
+        const SEASON_QUERY = `
+            query ($page: Int, $season: MediaSeason, $seasonYear: Int) {
+                Page(page: $page, perPage: ${PER_PAGE}) {
+                    pageInfo {
+                        hasNextPage
+                    }
+                    media(
+                        type: ANIME
+                        season: $season
+                        seasonYear: $seasonYear
+                        sort: [POPULARITY_DESC]
+                        isAdult: false
+                    ) {
+                        ${UPDATE_FIELDS}
+                    }
+                }
+            }
+        `;
+
+        /* The season airing now and the one after it. */
+        function seasonsToRefresh() {
+            const names = ["WINTER", "SPRING", "SUMMER", "FALL"];
+            const now = new Date();
+            const current = Math.floor(now.getMonth() / 3);
+            const year = now.getFullYear();
+
+            return [
+                { season: names[current], year },
+                current === 3
+                    ? { season: names[0], year: year + 1 }
+                    : { season: names[current + 1], year }
+            ];
+        }
+
+        function readFileText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Could not read that file."));
+                reader.readAsText(file);
+            });
+        }
+
+        /* The chosen file, or the search-index.json next to this page. */
+        async function readExistingIndex() {
+            let text;
+
+            if (fileInput.files && fileInput.files[0]) {
+                text = await readFileText(fileInput.files[0]);
+            } else {
+                let response = null;
+
+                try {
+                    response = await fetch("search-index.json", { cache: "no-store" });
+                } catch {
+                    // Handled below.
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error(
+                        "Could not find search-index.json next to this page. " +
+                        "Choose your file in the box above, then click Update my file again."
+                    );
+                }
+
+                text = await response.text();
+            }
+
+            let data;
+
+            try {
+                data = JSON.parse(text);
+            } catch {
+                throw new Error("That file is not valid JSON.");
+            }
+
+            if (data?.version !== 1 || !Array.isArray(data.anime)) {
+                throw new Error("That is not a search-index.json made by this page.");
+            }
+
+            return data;
+        }
+
+        async function updateExisting() {
+            stopRequested = false;
+            delay = DELAY_MS;
+            running = true;
+            logBox.textContent = "";
+            updateButtons();
+
+            let steps = 0;
+
+            progress.max = NEWEST_MAX_PAGES + 2 * SEASON_MAX_PAGES;
+            progress.value = 0;
+
+            const step = text => {
+                progress.value = Math.min(progress.max, ++steps);
+                statusText.textContent = text;
+            };
+
+            try {
+                const existing = await readExistingIndex();
+                const rows = existing.anime.slice();
+                const position = new Map(rows.map((row, index) => [row[0], index]));
+                const knownMax = rows.reduce((highest, row) => Math.max(highest, row[0]), 0);
+                const base = existing.coverBase || "";
+
+                log(`Found ${rows.length.toLocaleString()} anime in your file (built ${existing.builtAt || "at an unknown time"}).`);
+
+                let added = 0;
+
+                // Only anime that were already in the file count as "refreshed".
+                const originalIds = new Set(position.keys());
+                const refreshedIds = new Set();
+
+                // Adds a new anime, or replaces the row of one the file already has.
+                function put(anime, replaceExisting) {
+                    const row = toRow(anime);
+
+                    if (!row) return;
+
+                    if (row[8] && base && row[8].startsWith(base)) row[8] = row[8].slice(base.length);
+
+                    const at = position.get(row[0]);
+
+                    if (at === undefined) {
+                        position.set(row[0], rows.length);
+                        rows.push(row);
+                        added++;
+                    } else if (replaceExisting) {
+                        rows[at] = row;
+                        if (originalIds.has(row[0])) refreshedIds.add(row[0]);
+                    }
+                }
+
+                // 1. Anything newer than the file.
+                let reachedLimit = true;
+
+                for (let page = 1; page <= NEWEST_MAX_PAGES; page++) {
+                    const data = await fetchPage({ page }, NEWEST_QUERY);
+                    let reachedKnown = false;
+
+                    (data.media || []).forEach(anime => {
+                        put(anime, false);
+                        if (anime.id <= knownMax) reachedKnown = true;
+                    });
+
+                    step(`Looking for new anime (page ${page}): ${added} found so far...`);
+                    await sleep(delay);
+                    checkStop();
+
+                    if (reachedKnown || !data.pageInfo?.hasNextPage) {
+                        reachedLimit = false;
+                        break;
+                    }
+                }
+
+                if (reachedLimit) {
+                    log(
+                        `Warning: more than ${NEWEST_MAX_PAGES * PER_PAGE} new anime were found. ` +
+                        "Some may be missing, so run a full build soon."
+                    );
+                }
+
+                log(`${added} new anime added.`);
+
+                // 2. Fresh scores for the anime airing now and next season.
+                for (const { season, year } of seasonsToRefresh()) {
+                    for (let page = 1; page <= SEASON_MAX_PAGES; page++) {
+                        const data = await fetchPage({ page, season, seasonYear: year }, SEASON_QUERY);
+
+                        (data.media || []).forEach(anime => put(anime, true));
+
+                        step(`Refreshing ${season.toLowerCase()} ${year} (page ${page})...`);
+                        await sleep(delay);
+                        checkStop();
+
+                        if (!data.pageInfo?.hasNextPage) break;
+                    }
+                }
+
+                const refreshed = refreshedIds.size;
+
+                log(`${refreshed} airing anime refreshed.`);
+
+                statusText.textContent =
+                    `Done. ${added} new, ${refreshed} refreshed, ${rows.length.toLocaleString()} in total. Downloading...`;
+
+                saveFile({ version: 1, builtAt: new Date().toISOString(), coverBase: base, anime: rows });
+            } catch (error) {
+                if (error.stopped) {
+                    statusText.textContent = "Stopped. Nothing was saved.";
+                    log("Stopped. Nothing was saved, your file is unchanged.");
+                } else {
+                    console.error(error);
+                    statusText.textContent = `Stopped: ${error.message}`;
+                    log(`Error: ${error.message}`);
+                }
+            } finally {
+                running = false;
+                updateButtons();
+            }
+        }
+
+
+        /* ==================================================
+           BUTTONS AND START-UP
+        ================================================== */
+
+        updateButton.addEventListener("click", () => {
+            if (!running) updateExisting();
+        });
+
+        startButton.addEventListener("click", () => {
+            if (!running) build(false);
+        });
+
+        resumeButton.addEventListener("click", () => {
+            if (!running) build(true);
+        });
+
+        stopButton.addEventListener("click", () => {
+            stopRequested = true;
+            stopButton.disabled = true;
+        });
+
+        downloadButton.addEventListener("click", downloadIndex);
+
+        window.addEventListener("beforeunload", event => {
+            if (running) {
+                event.preventDefault();
+                event.returnValue = "";
+            }
+        });
+
+        // Offer to continue an unfinished build from an earlier visit.
+        const unfinished = readCheckpoint();
+
+        if (unfinished) {
+            animeRows = unfinished.rows;
+            statusText.textContent =
+                `Found an unfinished build with ${animeRows.length.toLocaleString()} anime. ` +
+                "Click Resume to continue, or Start building to begin again.";
+        }
+
+        updateButtons();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+/* THEME: manga  (only active when <html data-theme="manga">) */
+
+html[data-theme="manga"] { color-scheme: light; --ink: #14100c; --shadow: 4px 4px 0 var(--ink); }
+html[data-theme="manga"] body {
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(20,16,12,0.09) 1.2px, transparent 1.3px);   
+    background-size: 14px 14px;
+    font-weight: 500;
+}
+html[data-theme="manga"] h1,
+html[data-theme="manga"] h2,
+html[data-theme="manga"] h3,
+html[data-theme="manga"] h4,
+html[data-theme="manga"] .logo,
+html[data-theme="manga"] .sidebar-logo,
+html[data-theme="manga"] .section-title {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+html[data-theme="manga"] h1 { font-size: 3rem; line-height: 1; }
+html[data-theme="manga"] .nav { background: var(--surface); border-bottom: 4px solid var(--ink); box-shadow: none; }
+html[data-theme="manga"] .logo { color: var(--ink); font-size: 34px; padding-left: 0; }
+html[data-theme="manga"] .logo::first-letter { color: var(--accent); }
+html[data-theme="manga"] .menu-button,
+html[data-theme="manga"] .search-icon,
+html[data-theme="manga"] .surprise-button,
+html[data-theme="manga"] .profile-button,
+html[data-theme="manga"] .search-box input {
+    background: var(--surface-raised); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-theme="manga"] .nav-right { gap: 12px; }
+html[data-theme="manga"] .nav-left { display: contents; }
+html[data-theme="manga"] .menu-button { order: 3; }
+html[data-theme="manga"] .nav-right { order: 2; }
+html[data-theme="manga"] .menu-button:hover,
+html[data-theme="manga"] .search-icon:hover,
+html[data-theme="manga"] .surprise-button:hover,
+html[data-theme="manga"] .profile-button:hover {
+    background: var(--accent); color: #fff; transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-theme="manga"] .search-box input:focus { background: #fff; outline: 3px solid var(--accent); }
+html[data-theme="manga"] .search-box input::placeholder { color: var(--text-faint); font-family: var(--font-mono); }
+html[data-theme="manga"] .profile-icon::before,
+html[data-theme="manga"] .profile-icon::after { border-color: currentColor; }
+html[data-theme="manga"] .sidebar { left: auto; right: -260px; width: 260px; background: var(--surface); border: 0; border-left: 4px solid var(--ink);
+    transition: right 0.3s ease; }
+html[data-theme="manga"] .sidebar.open { left: auto; right: 0; }
+html[data-theme="manga"] .sidebar li > a,
+html[data-theme="manga"] .sidebar li > button { font-family: var(--font-heading); font-size: 22px; letter-spacing: 0.05em;
+    border-bottom: 2px dashed var(--border); color: var(--ink); }
+html[data-theme="manga"] .sidebar li > a:hover { background: var(--ink); color: var(--surface); }
+html[data-theme="manga"] .sidebar li > a[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: none; }
+html[data-theme="manga"] .close-button { background: var(--surface-raised); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; }
+html[data-theme="manga"] .sidebar-overlay { background: rgba(20,16,12,0.5); }
+html[data-theme="manga"] .page-option { font-family: var(--font-heading); font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+/* Phone bottom bar */
+@media (max-width: 700px) {
+    html[data-theme="manga"] .page-navigation { background: var(--surface); border-bottom: 2px solid var(--ink); }
+    html[data-theme="manga"] .page-option[aria-current="page"],
+    html[data-theme="manga"] .page-option.active { color: var(--accent); }
+    html[data-theme="manga"] .page-tab-indicator { background: var(--accent); height: 5px; box-shadow: none; }
+}
+/* Desktop: two full-width comic panels. The current one is a solid red block with white lettering */
+@media (min-width: 701px) {
+    html[data-theme="manga"] .page-navigation { background: var(--surface-raised); border-bottom: 3px solid var(--ink); }
+    html[data-theme="manga"] .page-option { height: 56px; color: var(--ink); font-size: 24px; }
+    html[data-theme="manga"] .page-option:hover { background: var(--surface-hover); color: var(--ink); }
+    html[data-theme="manga"] .page-option[aria-current="page"],
+    html[data-theme="manga"] .page-option.active,
+    html[data-theme="manga"] .page-option[aria-current="page"]:hover { color: #fff; }
+    html[data-theme="manga"] .page-option + .page-option::before { top: 0; bottom: 0; width: 3px; background: var(--ink); }
+    html[data-theme="manga"] .page-tab-indicator { bottom: 0; border-bottom: 0; background: var(--accent); }
+}
+html[data-theme="manga"] .section-title { font-size: 2rem; border: 0; padding-left: 0; }
+/* row.css draws this bar as position:absolute on the left edge. Manga wants it IN the line (a slash before the
+   word), so the absolute positioning has to be switched off or the bar covers the first letter. */
+html[data-theme="manga"] .section-title::before { content: ""; position: static; display: inline-block; flex: none;
+    width: 12px; height: 1em; margin-right: 12px; border-radius: 0; vertical-align: -0.1em;
+    background: var(--accent); transform: skewX(-18deg); }
+html[data-theme="manga"] .anime-card,
+html[data-theme="manga"] .mode-card,
+html[data-theme="manga"] .recommendation-controls,
+html[data-theme="manga"] .search-panel,
+html[data-theme="manga"] .genre-pill,
+html[data-theme="manga"] .discover-tab,
+html[data-theme="manga"] .genre-selector-button,
+html[data-theme="manga"] .tag-selector-button,
+html[data-theme="manga"] .year-selector-button,
+html[data-theme="manga"] .status-selector-button,
+html[data-theme="manga"] .format-selector-button,
+html[data-theme="manga"] .exclude-selector-button,
+html[data-theme="manga"] .journey-banner,
+html[data-theme="manga"] .details-button,
+html[data-theme="manga"] .action-btn {
+    border: 2px solid var(--ink); border-radius: 0; background: var(--surface-raised); color: var(--ink);
+    box-shadow: var(--shadow);
+}
+html[data-theme="manga"] .anime-card,
+html[data-theme="manga"] .mode-card { transition: transform .12s ease, box-shadow .12s ease; }
+html[data-theme="manga"] .anime-card:hover,
+html[data-theme="manga"] .mode-card:hover { transform: translate(-3px,-3px); box-shadow: 8px 8px 0 var(--accent); }
+html[data-theme="manga"] .recommendation-controls { background: var(--surface); margin: var(--space-4) var(--gutter); box-shadow: 6px 6px 0 var(--ink); }
+html[data-theme="manga"] .genre-pill,
+html[data-theme="manga"] .discover-tab { font-family: var(--font-heading); font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); }
+html[data-theme="manga"] .genre-pill:hover,
+html[data-theme="manga"] .discover-tab:hover { background: var(--accent); color: #fff; }
+html[data-theme="manga"] .discover-tab[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+html[data-theme="manga"] .filter-group h2,
+html[data-theme="manga"] .filter-group label { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent-deep); }
+html[data-theme="manga"] .discover-tabs { border: 0; background: transparent; }
+html[data-theme="manga"] .hero-carousel { --bg: #14100c; --text: #fff; --text-muted: #e6e1d8; --text-faint: #c9c2b4; color: #fff; border-top: 4px solid var(--ink); border-bottom: 4px solid var(--ink); }
+html[data-theme="manga"] .hero-title { font-family: var(--font-heading); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5rem); text-shadow: 4px 4px 0 var(--ink); letter-spacing: 0.03em; }
+html[data-theme="manga"] .hero-meta,
+html[data-theme="manga"] .hero-meta * { font-family: var(--font-mono); }
+html[data-theme="manga"] ::-webkit-scrollbar-track { background: var(--surface); }
+html[data-theme="manga"] ::-webkit-scrollbar-thumb { border-radius: 0; background: var(--ink); border: 3px solid var(--surface); }
+html[data-theme="manga"] ::selection { background: var(--accent); color: #fff; }
+html[data-theme="manga"] .sf-button,
+html[data-theme="manga"] .action-box,
+html[data-theme="manga"] .sf-menu { border: 2px solid var(--ink); border-radius: 0; background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow); }
+html[data-theme="manga"] .action-btn { box-shadow: none; border-width: 0; border-right: 2px solid var(--ink); }
+html[data-theme="manga"] .action-btn:last-child { border-right: 0; }
+html[data-theme="manga"] .action-btn:hover { background: var(--accent); color: #fff; }
+
+/* My Library area */
+html[data-theme="manga"] .library-nav,
+html[data-theme="manga"] .library-stat,
+html[data-theme="manga"] .browse-tab { border: 2px solid var(--ink); border-radius: 0; background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+html[data-theme="manga"] .library-nav { padding: 4px; box-shadow: 4px 4px 0 var(--ink); }
+html[data-theme="manga"] .library-nav-link { border-radius: 0; font-family: var(--font-heading); font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; }
+html[data-theme="manga"] .library-nav-link:hover { background: var(--surface-hover); }
+html[data-theme="manga"] .library-nav-link[aria-current="page"] { background: var(--ink); color: var(--surface); }
+html[data-theme="manga"] .library-stat strong { font-family: var(--font-heading); font-size: 2.3rem; font-weight: 400; }
+html[data-theme="manga"] .browse-tab { color: var(--ink); }
+html[data-theme="manga"] .browse-tab[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+html[data-theme="manga"] .anime-alias[data-tone] { border-radius: 0; border: 1.5px solid var(--tone); }
+
+/* Anime page / dialog: accent chips need a darker text colour on light backgrounds */
+html[data-theme="manga"] .ap-chips li,
+html[data-theme="manga"] .ap-chips a,
+html[data-theme="manga"] .ap-badge-hot,
+html[data-theme="manga"] .ad-chip { color: var(--accent-deep); }
+
+
+/* Details dialog: links and chips need a darker accent on a light surface */
+html[data-theme="manga"] .ad-full-link,
+html[data-theme="manga"] .ad-watch-link,
+html[data-theme="manga"] .ad-genre,
+html[data-theme="manga"] .ad-more { color: var(--accent-deep); }
+
+/* Anime page title: Bebas is tall, keep long titles inside the screen */
+html[data-theme="manga"] .ap-hero h1 { font-size: clamp(1.7rem, 8.5vw, 2.4rem); overflow-wrap: anywhere; }
+@media (min-width: 900px) { html[data-theme="manga"] .ap-hero h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); } }
+
+/* Where to watch + dialog tags */
+html[data-theme="manga"] .ap-chips.ap-where a,
+html[data-theme="manga"] .ad-watch-link { border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+html[data-theme="manga"] .ap-chips.ap-where a:hover,
+html[data-theme="manga"] .ad-watch-link:hover { background: var(--accent); color: #fff; }
+html[data-theme="manga"] .ad-tag { background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; }
+html[data-theme="manga"] .ad-tag small { color: var(--accent-deep); }
+
+/* active tab text needs a darker accent on a light surface */
+html[data-theme="manga"] .ad-tab[aria-selected="true"] { color: var(--accent-deep); }
+
+/* "Because you liked" row */
+html[data-theme="manga"] .because-input,
+html[data-theme="manga"] .because-btn { border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+html[data-theme="manga"] .because-btn:hover { background: var(--accent); color: #fff; border-color: var(--ink); }
+html[data-theme="manga"] .because-suggest { border: 2px solid var(--ink); border-radius: 0; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+html[data-theme="manga"] .because-suggest li { border-radius: 0; }
+
+/* Genre row under the hero */
+html[data-theme="manga"] .genre-strip::before { display: none; }
+
+/* Genre links on the anime page: one square comic label per genre */
+html[data-theme="manga"] .ap-genre-inline a,
+html[data-theme="manga"] .ap-sec-genres a { background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: 2px 2px 0 var(--ink); }
+html[data-theme="manga"] .ap-genre-inline a:hover,
+html[data-theme="manga"] .ap-sec-genres a:hover { background: var(--accent); color: #fff; }

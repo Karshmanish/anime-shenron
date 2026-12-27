@@ -1,0 +1,453 @@
+/* ==================================================
+   ANIME-SHENRON ACCOUNT MENU
+   ==================================================
+   The menu under the profile button and the avatar inside it,
+   built by account.js. Colors, fonts and spacing come from
+   theme.css. Load after style.css.
+*/
+
+
+/* ==================================================
+   1. THE PROFILE BUTTON WITH AN AVATAR
+================================================== */
+
+/* The menu is positioned against the right side of the navbar */
+.nav-right {
+    position: relative;
+}
+
+.profile-button {
+    position: relative;
+    overflow: hidden;
+}
+
+/* The picture covers the drawn default icon */
+.profile-avatar {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-button.has-avatar {
+    border-color: var(--accent-border);
+}
+
+.profile-button[aria-expanded="true"] {
+    border-color: var(--accent);
+}
+
+
+/* ==================================================
+   2. THE MENU
+================================================== */
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    animation: account-in 0.16s ease;
+}
+
+.account-menu[hidden] {
+    display: none;
+}
+
+@keyframes account-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* ==================================================
+   3. WHO IS SIGNED IN
+================================================== */
+
+.account-id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.account-avatar {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface-raised);
+}
+
+.account-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.account-id-text {
+    min-width: 0;
+}
+
+.account-name {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-sub {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+}
+
+
+/* ==================================================
+   4. BUTTONS, LINKS AND FORM
+================================================== */
+
+.account-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.account-btn:hover {
+    background: var(--surface-hover);
+}
+
+.account-btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.account-btn-primary:hover {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+}
+
+.account-btn-danger {
+    border-color: transparent;
+    background: transparent;
+    color: var(--danger);
+}
+
+.account-btn-danger:hover {
+    border-color: var(--danger);
+    background: transparent;
+}
+
+.account-btn-quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+.account-divider {
+    width: 100%;
+    height: 1px;
+    border: 0;
+    background: var(--border);
+}
+
+.account-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.account-link {
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.account-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.account-label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.account-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text);
+    /* 16px stops iPhones from zooming into the box */
+    font-size: 1rem;
+}
+
+.account-input::placeholder {
+    color: var(--text-faint);
+}
+
+.account-input:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+/* The real file box is hidden; the label above it is the button */
+.account-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.account-btn:has(+ .account-file:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+/* ==================================================
+   5. MESSAGES
+================================================== */
+
+.account-note,
+.account-hint,
+.account-working {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.account-hint {
+    margin-top: calc(var(--space-2) * -1);
+    color: var(--text-faint);
+    font-size: 0.75rem;
+}
+
+.account-working {
+    color: var(--text);
+}
+
+.account-error {
+    color: var(--danger);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.account-note a {
+    color: var(--accent);
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   5b. LISTS INSIDE THE MENU
+   Used by the AniList import, the synchronisation preview, the
+   conflicts and the history. Same colours and spacing as the rest.
+================================================== */
+
+.account-heading {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.account-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-height: 240px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.account-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.account-item strong {
+    overflow-wrap: anywhere;
+}
+
+.account-item small {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.account-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    cursor: pointer;
+}
+
+.account-check input {
+    flex: none;
+    margin-top: 3px;
+    accent-color: var(--accent);
+}
+
+.account-check-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 0.8125rem;
+}
+
+.account-check-text small {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.account-choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.account-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   6. SMALL SCREENS
+================================================== */
+
+@media (max-width: 700px) {
+    /* The navbar is tight on phones: let the menu use the screen's width */
+    .nav-right {
+        position: static;
+    }
+
+    .nav {
+        position: relative;
+    }
+
+    .account-menu {
+        right: var(--space-2);
+        width: min(340px, calc(100vw - 16px));
+    }
+
+    .account-btn {
+        min-height: 44px;
+    }
+}
+
+
+/* ==================================================
+   PROFILE PANEL REDESIGN (overrides the rules above)
+================================================== */
+.account-menu {
+    width: min(360px, calc(100vw - 24px));
+    gap: 14px;
+    padding: 0 18px 18px;
+    border-radius: 16px;
+    border-color: var(--border);
+    animation: account-slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes account-slide {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: none; }
+}
+.account-menu > * { flex-shrink: 0; }
+
+/* Who you are: a tinted header across the top of the panel */
+.account-menu > .account-id {
+    margin: 0 -18px;
+    padding: 18px;
+    gap: 14px;
+    border-bottom: 2px solid var(--accent);
+    background: var(--surface-raised);
+}
+.account-menu .account-avatar { width: 56px; height: 56px; border: 2px solid var(--accent); }
+.account-menu .account-name { font-size: 1.125rem; }
+.account-menu > .account-heading,
+.account-menu .account-heading { margin-top: 4px; font-size: 0.9375rem; font-weight: 700; }
+
+.account-menu .account-btn { min-height: 44px; border-radius: 10px; }
+.account-menu .account-btn-quiet { border-color: var(--border); }
+.account-menu .account-btn-quiet:hover { color: var(--text); border-color: var(--border-strong); }
+.account-menu .account-input { min-height: 44px; border-radius: 10px; }
+.account-menu .account-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.account-menu .account-error {
+    padding: 10px 12px;
+    border-left: 3px solid var(--danger);
+    border-radius: 6px;
+    background: var(--surface-raised);
+}
+.account-menu :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .account-menu { animation: none; }
+}
