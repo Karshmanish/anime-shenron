@@ -219,6 +219,32 @@ window.EasySync = (() => {
             hint.lastElementChild.lastElementChild.textContent = "Your list is saved in this browser.";
         }
 
+        const account = window.AniListLogin;
+        if (account) {
+            const panel = make("div", "easy-import");
+            const note = make("p", "account-note", account.message());
+            const action = (text, cls, run) => {
+                const b = make("button", cls, text);
+                b.type = "button";
+                b.addEventListener("click", async event => { event.stopPropagation(); b.disabled = true; await run(); b.disabled = false; });
+                panel.append(b);
+            };
+            const draw = () => {
+                panel.replaceChildren();
+                if (account.user()) {
+                    panel.append(make("strong", "", `AniList: ${account.user()}`));
+                    action("Refresh from AniList", "account-btn", async () => { await account.refresh(); note.textContent = account.message(); });
+                    action("Log out of AniList", "account-btn account-btn-quiet", async () => { await account.logout(); draw(); });
+                } else {
+                    action("Login with AniList", "account-btn account-btn-primary", account.login);
+                }
+                panel.append(note);
+            };
+            draw();
+            anchor.before(panel);
+            if (account.user()) return;
+        }
+
         const box = make("div", "easy-import");
         const input = make("input", "account-input");
         input.placeholder = "Your AniList username";
