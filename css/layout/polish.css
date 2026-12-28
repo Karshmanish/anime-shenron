@@ -83,3 +83,6 @@ html[data-theme] .account-menu .easy-accounts .account-btn { justify-content: ce
 .easy-avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .easy-photo { display: flex; gap: 10px; }
 .account-menu .easy-photo .account-btn { justify-content: center; flex: 1; }
+
+.easy-import { display: grid; gap: 10px; }
+.account-menu .easy-import .account-btn { justify-content: center; }

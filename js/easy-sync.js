@@ -154,7 +154,7 @@ window.EasySync = (() => {
         input.type = "file";
         input.accept = "image/*";
         input.hidden = true;
-        const change = make("button", "account-btn", "Change photo");
+        const change = make("button", "account-btn", "Profile picture");
         const remove = make("button", "account-btn account-btn-quiet", "Remove photo");
         change.type = remove.type = "button";
         change.addEventListener("click", () => input.click());
@@ -162,7 +162,7 @@ window.EasySync = (() => {
         input.addEventListener("change", async () => {
             try {
                 if (!store.set(key, await shrink(input.files[0]))) throw new Error("full");
-                change.textContent = "Change photo";
+                change.textContent = "Profile picture";
                 show();
             } catch {
                 change.textContent = "Could not use that image. Try another";
@@ -175,8 +175,79 @@ window.EasySync = (() => {
     const current = store.get("easy-avatar-current");
     if (current) paint(document.querySelector(".profile-button"), store.get(`easy-avatar:${current}`));
 
+    // Public copy (GitHub Pages): there is no server, so account buttons are hidden.
+    const PUBLIC = location.hostname.endsWith(".github.io");
+    const LIST_STATUS = { CURRENT: "WATCHING", REPEATING: "WATCHING", COMPLETED: "COMPLETED", PLANNING: "PLAN_TO_WATCH", PAUSED: "ON_HOLD", DROPPED: "DROPPED" };
+
+    async function importAniList(userName) {
+        const res = await fetch("https://graphql.anilist.co", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                query: "query($u:String){MediaListCollection(userName:$u,type:ANIME){lists{entries{status score(format:POINT_10) updatedAt media{id title{english romaji} coverImage{large}}}}}}",
+                variables: { u: userName }
+            })
+        });
+        if (res.status === 404) throw new Error("No AniList user with that name.");
+        if (res.status === 429) throw new Error("AniList is busy. Wait a minute and try again.");
+        const lists = (await res.json()).data?.MediaListCollection?.lists;
+        if (!lists) throw new Error("Could not read that list. Is it public?");
+
+        const entries = lists.flatMap(list => list.entries).map(e => ({
+            id: e.media.id,
+            title: e.media.title.english || e.media.title.romaji,
+            image: e.media.coverImage?.large,
+            status: LIST_STATUS[e.status],
+            rating: Math.round(e.score) || null,
+            updatedAt: e.updatedAt ? e.updatedAt * 1000 : undefined
+        }));
+        const result = AnimeLibrary.importEntries(entries);
+        if (!result) throw new Error("Could not save in this browser.");
+        return `Done: ${result.added} added, ${result.updated} updated.`;
+    }
+
+    function guest(menu) {
+        if (menu.querySelector(":scope > .account-id .account-name")?.textContent !== "Guest") return;
+        const anchor = [...menu.querySelectorAll(":scope > button")].find(b => b.textContent === "Import from MyAnimeList");
+        if (!anchor) return;
+
+        if (PUBLIC) {
+            for (const node of menu.querySelectorAll(":scope > button, :scope > .account-error")) {
+                if (/^(Log in|Create account|Try again)$/.test(node.textContent) || node.classList.contains("account-error")) node.remove();
+            }
+            const hint = menu.querySelector(":scope > .account-id");
+            hint.lastElementChild.lastElementChild.textContent = "Your list is saved in this browser.";
+        }
+
+        const box = make("div", "easy-import");
+        const input = make("input", "account-input");
+        input.placeholder = "Your AniList username";
+        input.setAttribute("aria-label", "AniList username");
+        const button = make("button", "account-btn account-btn-primary", "Import from AniList");
+        button.type = "button";
+        const status = make("p", "account-note");
+        status.setAttribute("role", "status");
+        const run = async () => {
+            const name = input.value.trim();
+            if (!name || button.disabled) return;
+            button.disabled = true;
+            status.textContent = "Importing...";
+            try {
+                status.textContent = await importAniList(name);
+            } catch (error) {
+                status.textContent = error.message;
+            }
+            button.disabled = false;
+        };
+        button.addEventListener("click", run);
+        input.addEventListener("keydown", event => { if (event.key === "Enter") run(); });
+        box.append(input, button, status);
+        anchor.before(box);
+    }
+
     function decorate(menu, link) {
         avatar(menu);
+        guest(menu);
         const items = [...menu.querySelectorAll(".account-item[data-anime], .account-item[data-pick]")];
         items.filter(i => i.dataset.pick).forEach(i => i.querySelector(".easy-manual").before(picker(i, link)));
         if (items.length) posters(items).catch(() => {});
